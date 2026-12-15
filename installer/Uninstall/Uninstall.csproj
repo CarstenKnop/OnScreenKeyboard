@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Uninstall.exe is installed next to the keyboard in C:\Program Files\OnScreenKeyboard; Settings > Apps runs it
+    to remove the keyboard (UninstallString, or QuietUninstallString with /quiet). It is the code of setup without
+    the program files: its window runs with the user's own rights, and for the machine-wide part it starts a copy
+    of itself with "Run as administrator" (/elevated /uninstall), so Windows asks once. installer/Setup builds it
+    (and signs it in a signed build); there is no need to build it on its own.
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>Uninstall</AssemblyName>
+    <AssemblyTitle>On-Screen Keyboard Uninstall</AssemblyTitle>
+    <Description>Removes the On-Screen Keyboard from this PC.</Description>
+  </PropertyGroup>
+
+  <Import Project="..\Shared\Shared.props" />
+
+</Project>

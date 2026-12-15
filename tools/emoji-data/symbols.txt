@@ -1,0 +1,234 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id symbols
+@icon 🔣
+@en Symbols
+@da Symboler
+
+# --- check marks, maths and punctuation ---
+✅ | check mark button | done, yes, ok, flueben, færdig
+☑️ | check box with check | done, tick, afkrydset, flueben
+✔️ | check mark | tick, yes, flueben, ja, rigtigt
+❌ | cross mark | no, wrong, delete, kryds, forkert, nej
+❎ | cross mark button | no, cancel, kryds, annuller
+➕ | plus | add, math, lægge, plustegn
+➖ | minus | subtract, math, trække, minustegn
+➗ | divide | division, math, dividere, divisionstegn
+✖️ | multiply | times, math, gange, gangetegn
+🟰 | heavy equals sign | equal, math, lighedstegn, lig
+♾️ | infinity | forever, endless, uendelig, evighed
+❓ | red question mark | what, help, spørgsmålstegn, spørgsmål
+❔ | white question mark | what, help, spørgsmålstegn, hvidt
+❗ | red exclamation mark | warning, important, udråbstegn, vigtigt
+❕ | white exclamation mark | warning, important, udråbstegn, hvidt
+‼️ | double exclamation mark | bangbang, surprise, udråbstegn, dobbelt
+⁉️ | exclamation question mark | interrobang, surprise, udråbstegn, spørgsmålstegn
+〰️ | wavy dash | squiggle, line, bølgestreg, tilde
+💲 | heavy dollar sign | money, currency, dollartegn, penge
+💱 | currency exchange | money, bank, valuta, veksling
+©️ | copyright | c, rights, ophavsret, rettigheder
+®️ | registered | r, trademark, registreret, varemærke
+™️ | trade mark | tm, brand, varemærke, mærke
+
+# --- warnings and prohibitions ---
+⚠️ | warning | caution, alert, advarsel, fare
+🚸 | children crossing | school, pedestrian, børn, skolevej
+⛔ | no entry | forbidden, stop, indkørsel, forbudt
+🚫 | prohibited | forbidden, banned, forbudt, nej
+🚳 | no bicycles | bike, forbidden, cykling, forbudt
+🚭 | no smoking | cigarette, forbidden, rygning, forbudt
+🚯 | no littering | trash, forbidden, affald, forbudt
+🚱 | non-potable water | drinking, unsafe, drikkevand, ikke
+🚷 | no pedestrians | walking, forbidden, fodgængere, forbudt
+📵 | no mobile phones | cell, forbidden, mobilforbud, mobil
+🔞 | no one under eighteen | adult, nsfw, voksen, atten
+☢️ | radioactive | nuclear, danger, radioaktiv, atom
+☣️ | biohazard | danger, toxic, smittefare, giftig
+
+# --- arrows ---
+⬆️ | up arrow | north, direction, pil, op
+↗️ | up-right arrow | northeast, direction, pil, skrå
+➡️ | right arrow | east, next, pil, højre
+↘️ | down-right arrow | southeast, direction, pil, skrå
+⬇️ | down arrow | south, direction, pil, ned
+↙️ | down-left arrow | southwest, direction, pil, skrå
+⬅️ | left arrow | west, back, pil, venstre
+↖️ | up-left arrow | northwest, direction, pil, skrå
+↕️ | up-down arrow | vertical, direction, pil, lodret
+↔️ | left-right arrow | horizontal, direction, pil, vandret
+↩️ | right arrow curving left | return, back, pil, tilbage
+↪️ | left arrow curving right | forward, turn, pil, frem
+⤴️ | right arrow curving up | turn, direction, pil, opad
+⤵️ | right arrow curving down | turn, direction, pil, nedad
+🔃 | clockwise vertical arrows | reload, refresh, genindlæs, pile
+🔄 | counterclockwise arrows button | refresh, sync, opdater, synkroniser
+🔙 | back arrow | return, previous, tilbage, pil
+🔚 | end arrow | finish, last, slut, pil
+🔛 | on! arrow | mark, active, tændt, pil
+🔜 | soon arrow | upcoming, later, snart, pil
+🔝 | top arrow | up, best, øverst, pil
+
+# --- public signs ---
+🏧 | atm sign | cash, bank, hæveautomat, kontanter
+🚮 | litter in bin sign | trash, garbage, affald, skraldespand
+🚰 | potable water | drinking, tap, drikkevand, vandhane
+♿ | wheelchair symbol | accessibility, disabled, handicap, kørestol
+🚹 | men's room | toilet, restroom, herretoilet, mænd
+🚺 | women's room | toilet, restroom, dametoilet, kvinder
+🚻 | restroom | toilet, wc, toiletter, lokum
+🚼 | baby symbol | changing, nursery, puslerum, pusleplads
+🚾 | water closet | wc, toilet, restroom, toiletter
+🛂 | passport control | border, immigration, paskontrol, grænse
+🛃 | customs | border, duty, told, toldkontrol
+🛄 | baggage claim | luggage, airport, bagageudlevering, lufthavn
+🛅 | left luggage | locker, storage, bagageopbevaring, boks
+🅿️ | p button | parking, car, parkering, parkeringsplads
+ℹ️ | information | info, help, oplysning, hjælp
+
+# --- media controls ---
+▶️ | play button | start, forward, afspil, spil
+⏸️ | pause button | hold, wait, vent, stands
+⏯️ | play or pause button | toggle, media, afspil, stop
+⏹️ | stop button | end, square, stands, afslut
+⏺️ | record button | recording, circle, optag, optagelse
+⏭️ | next track button | skip, forward, næste, nummer
+⏮️ | last track button | previous, back, forrige, nummer
+⏩ | fast-forward button | skip, speed, spol, frem
+⏪ | fast reverse button | rewind, back, spol, tilbage
+◀️ | reverse button | rewind, backward, baglæns, tilbage
+🔼 | upwards button | up, triangle, op, trekant
+⏫ | fast up button | double, top, op, hurtigt
+🔽 | downwards button | down, triangle, ned, trekant
+⏬ | fast down button | double, bottom, ned, hurtigt
+⏏️ | eject button | disc, remove, udskub, fjern
+🔀 | shuffle tracks button | random, mix, bland, tilfældig
+🔁 | repeat button | loop, again, gentag, sløjfe
+🔂 | repeat single button | once, loop, gentag, enkelt
+🎦 | cinema | movie, film, biograf, biografen
+🔅 | dim button | brightness, low, lysstyrke, dæmp
+🔆 | bright button | brightness, high, lysstyrke, lys
+📶 | antenna bars | signal, reception, dækning, mobilsignal
+🛜 | wireless | wifi, internet, trådløs, netværk
+📳 | vibration mode | silent, phone, vibrer, lydløs
+📴 | mobile phone off | silent, power, slukket, mobil
+
+# --- other symbols ---
+♻️ | recycling symbol | recycle, environment, genbrug, miljø
+⚜️ | fleur-de-lis | scouts, france, fransk, lilje
+🔱 | trident emblem | poseidon, anchor, trefork, neptun
+📛 | name badge | tag, id, navneskilt, skilt
+🔰 | japanese symbol for beginner | new, learner, begynder, nybegynder
+⭕ | hollow red circle | o, round, cirkel, ring
+➰ | curly loop | curl, swirl, krølle, sløjfe
+➿ | double curly loop | voicemail, swirl, krøller, sløjfer
+〽️ | part alternation mark | m, song, japansk, sangtegn
+✳️ | eight-spoked asterisk | star, green, stjerne, grøn
+✴️ | eight-pointed star | orange, sparkle, stjerne, ottetakket
+❇️ | sparkle | star, green, gnist, glimt
+🫟 | splatter | splash, paint, klat, stænk, plet
+🔣 | input symbols | characters, punctuation, tegn, symboler
+🔤 | input latin letters | abc, alphabet, bogstaver, alfabet
+🔡 | input latin lowercase | abcd, letters, små, bogstaver
+🔠 | input latin uppercase | abcd, letters, store, bogstaver
+🔢 | input numbers | 1234, digits, tal, cifre
+⚕️ | medical symbol | health, aesculapius, sundhed, læge
+⚧️ | transgender symbol | lgbtq, pride, transkønnet, køn
+♀️ | female sign | woman, venus, kvinde, hunkøn
+♂️ | male sign | man, mars, mand, hankøn
+
+# --- religion and belief ---
+🛐 | place of worship | pray, religion, bedested, tilbedelse
+⚛️ | atom symbol | science, physics, fysik, videnskab
+🕉️ | om | hindu, sanskrit, hinduisme, aum
+✡️ | star of david | jewish, judaism, davidsstjerne, jødisk
+☸️ | wheel of dharma | buddhist, buddhism, dharmahjul, buddhisme
+☯️ | yin yang | balance, taoism, harmoni, modsætninger
+✝️ | latin cross | christian, church, kors, kristen
+☦️ | orthodox cross | christian, church, kors, ortodoks
+☪️ | star and crescent | islam, muslim, halvmåne, stjerne
+☮️ | peace symbol | hippie, love, fred, fredstegn
+🕎 | menorah | hanukkah, jewish, lysestage, jødisk
+🔯 | dotted six-pointed star | jewish, hexagram, stjerne, sekstakket
+🪯 | khanda | sikh, religion, sikhisme, sværd
+
+# --- zodiac ---
+♈ | aries | zodiac, ram, vædderen, stjernetegn
+♉ | taurus | zodiac, bull, tyren, stjernetegn
+♊ | gemini | zodiac, twins, tvillingerne, stjernetegn
+♋ | cancer | zodiac, crab, krebsen, stjernetegn
+♌ | leo | zodiac, lion, løven, stjernetegn
+♍ | virgo | zodiac, maiden, jomfruen, stjernetegn
+♎ | libra | zodiac, scales, vægten, stjernetegn
+♏ | scorpio | zodiac, scorpion, skorpionen, stjernetegn
+♐ | sagittarius | zodiac, archer, skytten, stjernetegn
+♑ | capricorn | zodiac, goat, stenbukken, stjernetegn
+♒ | aquarius | zodiac, water, vandmanden, stjernetegn
+♓ | pisces | zodiac, fish, fiskene, stjernetegn
+⛎ | ophiuchus | zodiac, serpent, slangeholderen, stjernetegn
+
+# --- keycaps ---
+#️⃣ | keycap: # | hash, number, havelåge, nummertegn
+*️⃣ | keycap: * | asterisk, star, stjerne, gange
+0️⃣ | keycap: 0 | zero, number, nul, tal
+1️⃣ | keycap: 1 | one, number, et, tal
+2️⃣ | keycap: 2 | two, number, to, tal
+3️⃣ | keycap: 3 | three, number, tre, tal
+4️⃣ | keycap: 4 | four, number, fire, tal
+5️⃣ | keycap: 5 | five, number, fem, tal
+6️⃣ | keycap: 6 | six, number, seks, tal
+7️⃣ | keycap: 7 | seven, number, syv, tal
+8️⃣ | keycap: 8 | eight, number, otte, tal
+9️⃣ | keycap: 9 | nine, number, ni, tal
+🔟 | keycap: 10 | ten, number, ti, tal
+
+# --- letter buttons ---
+🆗 | ok button | okay, yes, fint, godkendt
+🆕 | new button | fresh, latest, ny, nyhed
+🆓 | free button | complimentary, price, gratis, fri
+🆒 | cool button | awesome, nice, sejt, fedt
+🆙 | up! button | level, update, op, opdatering
+🆘 | sos button | help, emergency, hjælp, nødsignal
+🆚 | vs button | versus, against, mod, kamp
+🆔 | id button | identity, identification, identitet, legitimation
+🆑 | cl button | clear, delete, ryd, slet
+🆖 | ng button | bad, fail, dårlig, afvist
+🅰️ | a button (blood type) | letter, red, blodtype, bogstav
+🅱️ | b button (blood type) | letter, red, blodtype, bogstav
+🆎 | ab button (blood type) | letters, red, blodtype, bogstaver
+🅾️ | o button (blood type) | letter, red, blodtype, bogstav
+Ⓜ️ | circled m | metro, letter, bogstav, cirkel
+
+# --- geometric shapes ---
+🔴 | red circle | dot, round, rød, cirkel
+🟠 | orange circle | dot, round, cirkel, prik
+🟡 | yellow circle | dot, round, gul, cirkel
+🟢 | green circle | dot, round, grøn, cirkel
+🔵 | blue circle | dot, round, blå, cirkel
+🟣 | purple circle | dot, round, lilla, cirkel
+🟤 | brown circle | dot, round, brun, cirkel
+⚫ | black circle | dot, round, sort, cirkel
+⚪ | white circle | dot, round, hvid, cirkel
+🟥 | red square | block, box, rød, firkant
+🟧 | orange square | block, box, firkant, kvadrat
+🟨 | yellow square | block, box, gul, firkant
+🟩 | green square | block, box, grøn, firkant
+🟦 | blue square | block, box, blå, firkant
+🟪 | purple square | block, box, lilla, firkant
+🟫 | brown square | block, box, brun, firkant
+⬛ | black large square | block, box, sort, firkant
+⬜ | white large square | block, box, hvid, firkant
+◼️ | black medium square | block, box, sort, firkant
+◻️ | white medium square | block, box, hvid, firkant
+◾ | black medium-small square | block, box, sort, firkant
+◽ | white medium-small square | block, box, hvid, firkant
+▪️ | black small square | block, dot, sort, firkant
+▫️ | white small square | block, dot, hvid, firkant
+🔶 | large orange diamond | shape, rhombus, rude, stor
+🔷 | large blue diamond | shape, rhombus, rude, blå
+🔸 | small orange diamond | shape, rhombus, rude, lille
+🔹 | small blue diamond | shape, rhombus, rude, blå
+🔺 | red triangle pointed up | shape, arrow, trekant, op
+🔻 | red triangle pointed down | shape, arrow, trekant, ned
+💠 | diamond with a dot | shape, crystal, rude, prik
+🔘 | radio button | option, select, valgknap, knap
+🔳 | white square button | outline, box, firkant, knap
+🔲 | black square button | outline, box, firkant, knap

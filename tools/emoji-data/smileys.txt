@@ -1,0 +1,204 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id smileys
+@icon 😀
+@en Smileys & emotion
+@da Smileys og følelser
+
+# --- smiling faces ---
+😀 | grinning face | smile, happy, glad, smil
+😃 | grinning face with big eyes | smile, happy, joy, glad
+😄 | grinning face with smiling eyes | happy, laugh, glad, smil
+😁 | beaming face with smiling eyes | grin, happy, glad, tænder
+😆 | grinning squinting face | laugh, haha, lol, griner
+😅 | grinning face with sweat | relief, nervous, phew, lettet, sved
+🤣 | rolling on the floor laughing | rofl, lol, haha, griner, sjovt
+😂 | face with tears of joy | laugh, lol, haha, griner, grinetårer
+🙂 | slightly smiling face | smile, fine, smil, venlig
+🙃 | upside-down face | silly, sarcasm, ironi, omvendt
+🫠 | melting face | embarrassed, heat, smelter, flov
+😉 | winking face | wink, flirt, blink, blinker
+😊 | smiling face with smiling eyes | blush, happy, glad, rødmer
+😇 | smiling face with halo | angel, innocent, engel, uskyldig
+
+# --- affection ---
+🥰 | smiling face with hearts | love, adore, forelsket, kærlighed
+😍 | smiling face with heart-eyes | love, crush, forelsket, kærlighed
+🤩 | star-struck | wow, excited, stjerner, begejstret
+😘 | face blowing a kiss | love, flirt, kys, kyssemund
+😗 | kissing face | kiss, pucker, kys, kysser
+☺️ | smiling face | blush, content, tilfreds, rødmer
+😚 | kissing face with closed eyes | kiss, love, kys, kysser
+😙 | kissing face with smiling eyes | kiss, whistle, kys, fløjter
+🥲 | smiling face with tear | touched, grateful, rørt, tåre
+
+# --- tongue ---
+😋 | face savoring food | yum, delicious, lækkert, mums
+😛 | face with tongue | playful, tease, tunge, drille
+😜 | winking face with tongue | joke, crazy, tunge, fjollet
+🤪 | zany face | crazy, goofy, skør, fjollet
+😝 | squinting face with tongue | playful, yuck, tunge, fjollet
+🤑 | money-mouth face | rich, dollar, penge, rig
+
+# --- hands ---
+🤗 | smiling face with open hands | hug, hugging, kram, krammer
+🤭 | face with hand over mouth | oops, giggle, ups, fniser
+🫢 | face with open eyes and hand over mouth | shock, gasp, chok, overrasket
+🫣 | face with peeking eye | shy, peek, kigger, genert
+🤫 | shushing face | quiet, secret, stille, hemmelighed, tys
+🤔 | thinking face | hmm, wonder, tænker, overvejer
+🫡 | saluting face | respect, salute, honnør, javel
+
+# --- neutral and sceptical ---
+🤐 | zipper-mouth face | secret, silent, lynlås, tavs
+🤨 | face with raised eyebrow | skeptical, suspicious, skeptisk, mistroisk
+😐 | neutral face | meh, blank, ligeglad, udtryksløs
+😑 | expressionless face | blank, meh, udtryksløs, træt
+😶 | face without mouth | silent, speechless, mundlam, tavs
+🫥 | dotted line face | invisible, hidden, usynlig, forsvinder
+😶‍🌫️ | face in clouds | foggy, absent, tåge, fraværende
+😏 | smirking face | smug, sly, selvtilfreds, lusket
+😒 | unamused face | annoyed, bored, irriteret, sur
+🙄 | face with rolling eyes | eyeroll, annoyed, himler, irriteret
+😬 | grimacing face | awkward, nervous, akavet, tænder
+😮‍💨 | face exhaling | sigh, relief, suk, lettet
+🤥 | lying face | liar, pinocchio, løgn, lyver
+🫨 | shaking face | shock, earthquake, ryster, chok
+🙂‍↔️ | head shaking horizontally | no, disagree, nej, uenig
+🙂‍↕️ | head shaking vertically | yes, nod, ja, nikker
+
+# --- sleepy ---
+😌 | relieved face | calm, content, lettet, rolig
+😔 | pensive face | sad, thoughtful, trist, eftertænksom
+😪 | sleepy face | tired, drowsy, søvnig, træt
+🤤 | drooling face | hungry, desire, savler, lækkersulten
+😴 | sleeping face | sleep, zzz, sover, godnat
+🫩 | face with bags under eyes | tired, exhausted, træt, udmattet, søvnløs
+
+# --- unwell ---
+😷 | face with medical mask | sick, covid, syg, mundbind
+🤒 | face with thermometer | sick, fever, syg, feber
+🤕 | face with head-bandage | hurt, injured, skadet, forbinding
+🤢 | nauseated face | sick, disgust, kvalme, dårlig
+🤮 | face vomiting | puke, sick, opkast, brækker
+🤧 | sneezing face | cold, achoo, nyser, forkølet
+🥵 | hot face | heat, sweating, varm, svedig
+🥶 | cold face | freezing, frozen, fryser, kold
+🥴 | woozy face | dizzy, drunk, svimmel, fuld
+😵 | face with crossed-out eyes | dizzy, dead, svimmel, omtumlet
+😵‍💫 | face with spiral eyes | dizzy, hypnotized, svimmel, rundtosset
+🤯 | exploding head | mindblown, shock, chokeret, vildt
+
+# --- hats and glasses ---
+🤠 | cowboy hat face | western, yeehaw, rodeo, sherif
+🥳 | partying face | party, celebrate, fest, fejre, fødselsdag
+🥸 | disguised face | disguise, incognito, forklædt, briller
+😎 | smiling face with sunglasses | cool, sun, sej, solbriller
+🤓 | nerd face | geek, glasses, nørd, briller
+🧐 | face with monocle | inspect, curious, undersøger, nysgerrig
+
+# --- concerned ---
+😕 | confused face | puzzled, unsure, forvirret, usikker
+🫤 | face with diagonal mouth | unsure, skeptical, usikker, tja
+😟 | worried face | anxious, concerned, bekymret, nervøs
+🙁 | slightly frowning face | sad, unhappy, trist, ked
+☹️ | frowning face | sad, unhappy, trist, sur
+😮 | face with open mouth | wow, surprised, overrasket, måbende
+😯 | hushed face | surprised, stunned, forbløffet, stille
+😲 | astonished face | shocked, amazed, forbløffet, chokeret
+😳 | flushed face | blush, embarrassed, flov, rødmer
+🥺 | pleading face | puppy, please, bedende, hundeøjne
+🥹 | face holding back tears | touched, moved, rørt, taknemmelig
+😦 | frowning face with open mouth | shocked, dismay, forfærdet, måbende
+😧 | anguished face | pained, shocked, forpint, forfærdet
+😨 | fearful face | scared, afraid, bange, skræmt
+😰 | anxious face with sweat | nervous, worried, nervøs, koldsved
+😥 | sad but relieved face | disappointed, phew, skuffet, lettet
+😢 | crying face | sad, tear, græder, trist
+😭 | loudly crying face | sob, bawling, græder, hulker, tuder
+😱 | face screaming in fear | scream, horror, skriger, rædsel
+😖 | confounded face | frustrated, upset, frustreret, forpint
+😣 | persevering face | struggle, effort, kæmper, anstrengt
+😞 | disappointed face | sad, dejected, skuffet, trist
+😓 | downcast face with sweat | tired, stressed, træt, opgivende
+😩 | weary face | tired, exhausted, udmattet, træt
+😫 | tired face | exhausted, sleepy, udmattet, træt
+🥱 | yawning face | bored, yawn, gaber, keder
+
+# --- negative ---
+😤 | face with steam from nose | triumph, huff, fnyser, arrig
+😡 | enraged face | angry, mad, rasende, vred
+😠 | angry face | mad, annoyed, vred, sur
+🤬 | face with symbols on mouth | swearing, cursing, bander, rasende
+😈 | smiling face with horns | devil, mischief, djævel, fræk
+👿 | angry face with horns | devil, imp, djævel, ond
+💀 | skull | dead, death, kranie, død, dødningehoved
+☠️ | skull and crossbones | danger, poison, fare, gift, pirat
+
+# --- costumes and creatures ---
+💩 | pile of poo | poop, shit, lort, bæ
+🤡 | clown face | circus, joker, klovn, cirkus
+👹 | ogre | monster, oni, trold, uhyre
+👺 | goblin | monster, tengu, trold, maske
+👻 | ghost | spooky, halloween, spøgelse, genfærd
+👽 | alien | ufo, space, rumvæsen, marsmand
+👾 | alien monster | game, arcade, spil, rumvæsen
+🤖 | robot | bot, machine, maskine, android
+
+# --- cat faces ---
+😺 | grinning cat | happy, smile, kat, glad
+😸 | grinning cat with smiling eyes | happy, grin, kat, glad
+😹 | cat with tears of joy | laugh, lol, kat, griner
+😻 | smiling cat with heart-eyes | love, adore, kat, forelsket
+😼 | cat with wry smile | smirk, sly, kat, lusket
+😽 | kissing cat | kiss, love, kat, kys
+🙀 | weary cat | shocked, scream, kat, forskrækket
+😿 | crying cat | sad, tear, kat, græder
+😾 | pouting cat | angry, grumpy, kat, sur
+
+# --- monkey faces ---
+🙈 | see-no-evil monkey | shy, hide, abe, flov
+🙉 | hear-no-evil monkey | deaf, ignore, abe, hører
+🙊 | speak-no-evil monkey | oops, secret, abe, hemmelighed
+
+# --- hearts ---
+❤️ | red heart | love, like, kærlighed, hjerte, elsker
+🧡 | orange heart | love, like, hjerte, kærlighed
+💛 | yellow heart | love, friendship, hjerte, gul
+💚 | green heart | love, nature, hjerte, grøn
+💙 | blue heart | love, trust, hjerte, blå
+🩵 | light blue heart | love, cyan, hjerte, lyseblå
+💜 | purple heart | love, violet, hjerte, lilla
+🤎 | brown heart | love, like, hjerte, brun
+🖤 | black heart | dark, sorrow, hjerte, sort
+🩶 | grey heart | love, gray, hjerte, grå
+🤍 | white heart | pure, love, hjerte, hvid
+🩷 | pink heart | love, cute, hjerte, lyserød
+💔 | broken heart | heartbreak, sad, hjertesorg, knust
+❤️‍🔥 | heart on fire | passion, burning, lidenskab, brænder
+❤️‍🩹 | mending heart | healing, recover, heler, plaster
+❣️ | heart exclamation | love, mark, hjerte, udråbstegn
+💕 | two hearts | love, affection, hjerter, kærlighed
+💞 | revolving hearts | love, romance, hjerter, forelsket
+💓 | beating heart | pulse, love, hjerteslag, banker
+💗 | growing heart | love, excited, hjerte, vokser
+💖 | sparkling heart | love, sparkle, hjerte, glimter
+💘 | heart with arrow | cupid, love, amor, pil
+💝 | heart with ribbon | gift, valentine, gave, sløjfe
+💟 | heart decoration | love, purple, hjerte, pynt
+💌 | love letter | mail, valentine, kærestebrev, brev
+💋 | kiss mark | lips, lipstick, kys, læber
+
+# --- emotion symbols ---
+💯 | hundred points | perfect, score, hundrede, fuldt
+💢 | anger symbol | mad, angry, vred, sur
+💥 | collision | boom, bang, eksplosion, brag
+💫 | dizzy | star, sparkle, stjerner, svimmel
+💦 | sweat droplets | water, splash, vand, dråber, sved
+💨 | dashing away | wind, fast, fart, vind, pust
+🕳️ | hole | pit, empty, hul, grav
+💬 | speech balloon | chat, message, taleboble, besked
+👁️‍🗨️ | eye in speech bubble | witness, see, vidne, øje
+🗨️ | left speech bubble | chat, talk, taleboble, snak
+🗯️ | right anger bubble | mad, shout, vred, råber
+💭 | thought balloon | think, dream, tankeboble, tænker
+💤 | zzz | sleep, tired, sover, søvn, snorker

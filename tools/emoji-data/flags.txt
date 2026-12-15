@@ -1,0 +1,96 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+# Country flags must list their ISO 3166 code (lower case) as a keyword; build.py checks it
+# against the regional indicators. Subdivision flags use U+ notation because tag characters
+# are invisible in most editors.
+@id flags
+@icon 🏁
+@en Flags
+@da Flag
+
+# --- Denmark and the Nordic countries ---
+🇩🇰 | flag: denmark | dk, danish, danmark, dansk, dannebrog
+🇬🇱 | flag: greenland | gl, greenlandic, grønland, grønlandsk
+🇫🇴 | flag: faroe islands | fo, faroese, færøerne, færøsk
+🇸🇪 | flag: sweden | se, swedish, sverige, svensk
+🇳🇴 | flag: norway | no, norwegian, norge, norsk
+🇫🇮 | flag: finland | fi, finnish, finsk, suomi
+🇮🇸 | flag: iceland | is, icelandic, island, islandsk
+🇦🇽 | flag: åland islands | ax, aland, ålandsøerne, ålandsk
+
+# --- United Kingdom, United States, Germany ---
+🇬🇧 | flag: united kingdom | gb, uk, britain, british, storbritannien, britisk
+🇺🇸 | flag: united states | us, usa, america, american, amerika, amerikansk
+🇩🇪 | flag: germany | de, german, tyskland, tysk
+
+# --- Europe ---
+🇳🇱 | flag: netherlands | nl, dutch, holland, nederlandene, hollandsk
+🇧🇪 | flag: belgium | be, belgian, belgien, belgisk
+🇫🇷 | flag: france | fr, french, frankrig, fransk
+🇪🇸 | flag: spain | es, spanish, spanien, spansk
+🇵🇹 | flag: portugal | pt, portuguese, portugisisk
+🇮🇹 | flag: italy | it, italian, italien, italiensk
+🇨🇭 | flag: switzerland | ch, swiss, schweiz, schweizisk
+🇦🇹 | flag: austria | at, austrian, østrig, østrigsk
+🇵🇱 | flag: poland | pl, polish, polen, polsk
+🇮🇪 | flag: ireland | ie, irish, irland, irsk
+U+1F3F4 U+E0067 U+E0062 U+E0065 U+E006E U+E0067 U+E007F | flag: england | english, britain, engelsk, storbritannien
+U+1F3F4 U+E0067 U+E0062 U+E0073 U+E0063 U+E0074 U+E007F | flag: scotland | scottish, britain, skotland, skotsk
+U+1F3F4 U+E0067 U+E0062 U+E0077 U+E006C U+E0073 U+E007F | flag: wales | welsh, cymru, britain, walisisk
+🇪🇺 | flag: european union | eu, europe, europa, europæisk
+🇺🇦 | flag: ukraine | ua, ukrainian, ukrainsk, kyiv
+🇨🇿 | flag: czechia | cz, czech, tjekkiet, tjekkisk
+🇭🇺 | flag: hungary | hu, hungarian, ungarn, ungarsk
+🇬🇷 | flag: greece | gr, greek, grækenland, græsk
+🇹🇷 | flag: türkiye | tr, turkey, turkish, tyrkiet, tyrkisk
+🇭🇷 | flag: croatia | hr, croatian, kroatien, kroatisk
+🇷🇴 | flag: romania | ro, romanian, rumænien, rumænsk
+🇪🇪 | flag: estonia | ee, estonian, estland, estisk
+🇱🇻 | flag: latvia | lv, latvian, letland, lettisk
+🇱🇹 | flag: lithuania | lt, lithuanian, litauen, litauisk
+🇷🇺 | flag: russia | ru, russian, rusland, russisk
+
+# --- Americas ---
+🇨🇦 | flag: canada | ca, canadian, canadisk, ahornblad
+🇲🇽 | flag: mexico | mx, mexican, mexicansk
+🇧🇷 | flag: brazil | br, brazilian, brasilien, brasiliansk
+🇦🇷 | flag: argentina | ar, argentinian, argentinsk
+🇨🇴 | flag: colombia | co, colombian, colombiansk
+
+# --- Asia and Oceania ---
+🇨🇳 | flag: china | cn, chinese, kina, kinesisk
+🇯🇵 | flag: japan | jp, japanese, japansk
+🇰🇷 | flag: south korea | kr, korean, sydkorea, koreansk
+🇮🇳 | flag: india | in, indian, indien, indisk
+🇵🇰 | flag: pakistan | pk, pakistani, pakistansk
+🇹🇭 | flag: thailand | th, thai, thailandsk
+🇻🇳 | flag: vietnam | vn, vietnamese, vietnamesisk
+🇵🇭 | flag: philippines | ph, filipino, filippinerne, filippinsk
+🇮🇩 | flag: indonesia | id, indonesian, indonesien, indonesisk
+🇦🇺 | flag: australia | au, australian, australien, australsk
+🇳🇿 | flag: new zealand | nz, kiwi, aotearoa, newzealandsk
+
+# --- Middle East and Africa ---
+🇮🇱 | flag: israel | il, israeli, israelsk
+🇵🇸 | flag: palestinian territories | ps, palestine, palæstina, palæstinensisk
+🇸🇦 | flag: saudi arabia | sa, ksa, saudi-arabien, saudisk
+🇦🇪 | flag: united arab emirates | ae, uae, dubai, emiraterne
+🇮🇷 | flag: iran | ir, iranian, iransk, persisk
+🇮🇶 | flag: iraq | iq, iraqi, irak, irakisk
+🇸🇾 | flag: syria | sy, syrian, syrien, syrisk
+🇦🇫 | flag: afghanistan | af, afghan, afghansk
+🇪🇬 | flag: egypt | eg, egyptian, egypten, egyptisk
+🇲🇦 | flag: morocco | ma, moroccan, marokko, marokkansk
+🇿🇦 | flag: south africa | za, rsa, sydafrika, sydafrikansk
+🇳🇬 | flag: nigeria | ng, nigerian, nigeriansk
+🇸🇴 | flag: somalia | so, somali, somalisk
+🇺🇳 | flag: united nations | un, fn, forenede, nationer
+
+# --- other flags ---
+🏳️‍🌈 | rainbow flag | pride, lgbt, lgbtq, regnbueflag, regnbue
+🏳️‍⚧️ | transgender flag | pride, trans, transkønnet, transflag
+🏴‍☠️ | pirate flag | jolly, roger, sørøver, sørøverflag, pirat
+🏁 | chequered flag | checkered, race, finish, målflag, ternet
+🏳️ | white flag | surrender, truce, hvidt, overgivelse
+🏴 | black flag | waving, anarchy, sort, anarki
+🚩 | triangular flag | red, warning, rødt, advarsel
+🎌 | crossed flags | japan, celebration, krydsede, japanske

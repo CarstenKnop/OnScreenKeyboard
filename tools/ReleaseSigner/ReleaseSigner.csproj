@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Signs the files of a release with a one-time certificate. installer/Setup runs it for the uiAccess build of the
+    keyboard, which Windows starts only when it is signed. Its one command, sign, takes the files to sign, the .cer
+    file to write and optionally the signtool to use and the description to put into the signatures; run it with
+    the help option for the full usage.
+
+    Each run makes a new self-signed code-signing certificate in Cert:\CurrentUser\My whose private key can only
+    sign and is not exported by the key store, signs the files with signtool of the Windows SDK, checks the
+    signatures, writes the public certificate to the .cer file and then deletes the certificate and its private key
+    again, also when a step fails (a run that is ended at once, or whose delete fails, leaves them to the next run,
+    which deletes them). Once the key is deleted the certificate cannot sign anything more, so a PC that trusts it
+    (setup adds exactly this .cer to the PC's trusted roots) trusts the files of this one release, and nothing else
+    unless something else was signed with the key in the seconds it existed. Only a program that already runs as the
+    build user could do that, so build releases on a PC you trust.
+
+    Console application, no NuGet packages, no administrator rights needed. Besides the files it signs and the .cer
+    file it writes, it changes nothing but the user's own certificate and key store, and there only its own one-time
+    certificates and keys. It never touches the PC's (LocalMachine) stores or any trusted root store.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>ReleaseSigner</RootNamespace>
+    <AssemblyName>ReleaseSigner</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+</Project>

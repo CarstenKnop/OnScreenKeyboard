@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Detects "the user touched a text field" in OTHER processes, so the keyboard can pop up by
+    itself: Raw Input (touch screen and pen digitizers) for the touch, UI Automation focus events
+    for the editable element, GetGUIThreadInfo as the fallback for windows without UI Automation.
+    Deliberately free of WPF, WinForms and NuGet dependencies: the keyboard runs with uiAccess,
+    so everything this library loads comes from the .NET runtime or from System32.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>OnScreenKeyboard.FocusTracking</RootNamespace>
+    <AssemblyName>OnScreenKeyboard.FocusTracking</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- tools/FocusProbe runs the self-test of the internal state machine and contact tracker. -->
+    <InternalsVisibleTo Include="FocusProbe" />
+  </ItemGroup>
+
+</Project>

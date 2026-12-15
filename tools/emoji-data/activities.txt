@@ -1,0 +1,121 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id activities
+@icon ⚽
+@en Activities
+@da Aktiviteter
+
+# --- celebrations ---
+🎉 | party popper | celebrate, tada, fest, tillykke, hurra
+🎊 | confetti ball | celebrate, party, konfetti, fest
+🎈 | balloon | party, birthday, ballon, fødselsdag
+🎁 | wrapped gift | present, birthday, gave, pakke
+🎀 | ribbon | bow, decoration, sløjfe, pynt
+✨ | sparkles | shiny, magic, glimmer, stjerner
+🎄 | christmas tree | xmas, holiday, juletræ, jul
+🎃 | jack-o-lantern | halloween, pumpkin, græskar, græskarlygte
+🎆 | fireworks | newyear, celebration, fyrværkeri, nytår
+🎇 | sparkler | fireworks, newyear, stjernekaster, nytår
+🧨 | firecracker | dynamite, explosive, kanonslag, fyrværkeri
+🪅 | piñata | pinata, party, fest, slik
+🪩 | mirror ball | disco, party, diskokugle, fest
+🎋 | tanabata tree | japanese, wish, ønsketræ, japansk
+🎍 | pine decoration | japanese, newyear, nytårspynt, bambus
+🎐 | wind chime | bell, summer, vindklokke, klokke
+🧧 | red envelope | gift, chinese, kuvert, kinesisk
+🎗️ | reminder ribbon | awareness, cause, sløjfe, støtte
+🎟️ | admission tickets | ticket, entry, billetter, adgang
+🎫 | ticket | admission, stub, billet, adgang
+
+# --- awards ---
+🏆 | trophy | winner, champion, pokal, vinder
+🏅 | sports medal | award, winner, medalje, vinder
+🥇 | 1st place medal | gold, winner, guld, guldmedalje
+🥈 | 2nd place medal | silver, second, sølv, sølvmedalje
+🥉 | 3rd place medal | bronze, third, bronzemedalje, tredjeplads
+🎖️ | military medal | award, honor, medalje, orden
+
+# --- ball games ---
+⚽ | soccer ball | football, goal, fodbold, bold
+🏀 | basketball | hoop, nba, basket, bold
+🏈 | american football | nfl, superbowl, amerikansk, fodbold
+⚾ | baseball | bat, pitch, bold, kølle
+🥎 | softball | pitch, glove, bold, handske
+🎾 | tennis | racket, ball, tennisbold, ketsjer
+🏐 | volleyball | beach, net, volley, bold
+🏉 | rugby football | scrum, ball, rugbybold, bold
+🥏 | flying disc | frisbee, ultimate, kaste, skive
+🎳 | bowling | pins, strike, kegler, kugle
+🏏 | cricket game | bat, wicket, kricket, boldspil
+🏑 | field hockey | stick, ball, hockeystav, landhockey
+🏒 | ice hockey | puck, stick, ishockey, stav
+🥍 | lacrosse | stick, ball, stav, boldspil
+🏓 | ping pong | tabletennis, paddle, bordtennis, bat
+🏸 | badminton | shuttlecock, racket, fjerbold, ketsjer
+🥅 | goal net | score, hockey, mål, målnet
+⛳ | flag in hole | golf, course, golfhul, golfbane
+🎱 | pool 8 ball | billiards, eight, billard, snooker
+
+# --- sports gear ---
+🥊 | boxing glove | fight, punch, boksning, boksehandske
+🥋 | martial arts uniform | karate, judo, kampsport, taekwondo
+🎽 | running shirt | marathon, jersey, løbetrøje, løb
+🛹 | skateboard | skate, board, rullebræt, skater
+🛼 | roller skate | skating, derby, rulleskøjte, rulleskøjter
+🛷 | sled | sledge, toboggan, kælk, slæde
+⛸️ | ice skate | skating, rink, skøjte, skøjteløb
+🥌 | curling stone | ice, sport, curlingsten, is
+🎿 | skis | skiing, snow, ski, skiløb
+🎣 | fishing pole | fish, angling, fiskestang, lystfiskeri
+🤿 | diving mask | snorkel, scuba, dykkermaske, dykning
+🏹 | bow and arrow | archery, sagittarius, bue, pil
+🎯 | bullseye | target, darts, dartskive, pletskud
+🪃 | boomerang | australia, return, bumerang, kastetræ
+🪁 | kite | fly, wind, drage, vind
+🪂 | parachute | skydive, glide, faldskærm, faldskærmsudspring
+🪀 | yo-yo | toy, spin, jojo, legetøj
+
+# --- people doing sports ---
+🏋️ | person lifting weights | gym, workout, vægtløftning, styrketræning | tone
+🤸 | person cartwheeling | gymnastics, flip, vejrmølle, gymnastik | tone
+⛹️ | person bouncing ball | basketball, dribble, dribler, basket | tone
+🤺 | person fencing | sword, duel, fægtning, kårde
+🤾 | person playing handball | throw, sport, håndbold, kaste | tone
+🏌️ | person golfing | golf, swing, golfspiller, golfbane | tone
+🏇 | horse racing | jockey, derby, hestevæddeløb, galop | tone
+🧘 | person in lotus position | yoga, meditation, afslapning, zen | tone
+🏄 | person surfing | surf, waves, surfer, bølger | tone
+🏊 | person swimming | swim, pool, svømmer, svømning | tone
+🤽 | person playing water polo | swim, sport, vandpolo, svømning | tone
+🚣 | person rowing boat | row, paddle, roer, robåd | tone
+🚴 | person biking | cycling, bicycle, cykler, cykelrytter | tone
+🚵 | person mountain biking | cycling, mtb, mountainbike, cykler | tone
+🤹 | person juggling | juggle, circus, jonglør, jonglerer | tone
+🤼 | people wrestling | wrestle, fight, brydning, brydere
+⛷️ | skier | skiing, snow, skiløber, sne
+🏂 | snowboarder | snowboard, winter, vinter, sne | tone
+
+# --- games ---
+🎮 | video game | gaming, controller, spil, konsol
+🕹️ | joystick | arcade, gaming, spil, arkade
+🎰 | slot machine | casino, gamble, spilleautomat, kasino
+🎲 | game die | dice, random, terning, terninger
+🧩 | puzzle piece | jigsaw, clue, puslespil, brik
+🧸 | teddy bear | toy, plush, bamse, tøjdyr
+🪆 | nesting dolls | russian, matryoshka, babushka, dukker
+♠️ | spade suit | cards, poker, spar, kort
+♥️ | heart suit | cards, poker, hjerter, kort
+♦️ | diamond suit | cards, poker, ruder, kort
+♣️ | club suit | cards, poker, klør, kort
+♟️ | chess pawn | game, strategy, skak, bonde
+🃏 | joker | cards, wild, kort, spillekort
+🀄 | mahjong red dragon | game, tile, mahjongbrik, spil
+🎴 | flower playing cards | hanafuda, japanese, kortspil, japansk
+
+# --- arts and crafts ---
+🎭 | performing arts | theater, drama, teater, masker
+🖼️ | framed picture | painting, art, maleri, billede
+🎨 | artist palette | paint, art, maling, kunst
+🧵 | thread | sewing, spool, tråd, sytråd
+🪡 | sewing needle | stitch, embroidery, synål, nål
+🧶 | yarn | knitting, wool, garn, strik
+🪢 | knot | rope, tie, knude, reb

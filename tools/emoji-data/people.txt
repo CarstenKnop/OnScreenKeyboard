@@ -1,0 +1,196 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id people
+@icon 👋
+@en People & body
+@da Mennesker og krop
+
+# --- open hands ---
+👋 | waving hand | hello, bye, hej, farvel, vinker | tone
+🤚 | raised back of hand | stop, backhand, håndryg, vent | tone
+🖐️ | hand with fingers splayed | five, palm, fem, håndflade | tone
+✋ | raised hand | stop, halt, hånd, vent | tone
+🖖 | vulcan salute | spock, startrek, hilsen, fingre | tone
+🫱 | rightwards hand | offer, reach, højre, hånd | tone
+🫲 | leftwards hand | offer, reach, venstre, hånd | tone
+🫳 | palm down hand | drop, dismiss, håndflade, nedad | tone
+🫴 | palm up hand | offer, beckon, håndflade, opad | tone
+🫷 | leftwards pushing hand | stop, refuse, skubber, venstre | tone
+🫸 | rightwards pushing hand | stop, refuse, skubber, højre | tone
+
+# --- finger gestures ---
+👌 | ok hand | okay, perfect, fint, super | tone
+🤌 | pinched fingers | italian, what, italiensk, fingre | tone
+🤏 | pinching hand | small, tiny, lille, smule | tone
+✌️ | victory hand | peace, two, fred, sejr | tone
+🤞 | crossed fingers | luck, hope, held, krydser | tone
+🫰 | hand with index finger and thumb crossed | money, snap, penge, knips | tone
+🤟 | love-you gesture | ily, rock, elsker, kærlighed | tone
+🤘 | sign of the horns | rock, metal, heavy, djævlehorn | tone
+🤙 | call me hand | phone, shaka, ring, telefon | tone
+
+# --- pointing ---
+👈 | backhand index pointing left | point, finger, venstre, peger | tone
+👉 | backhand index pointing right | point, finger, højre, peger | tone
+👆 | backhand index pointing up | point, finger, op, peger | tone
+🖕 | middle finger | rude, fuck, langemand, fuckfinger | tone
+👇 | backhand index pointing down | point, finger, ned, peger | tone
+☝️ | index pointing up | one, finger, peger, pegefinger | tone
+🫵 | index pointing at the viewer | you, finger, dig, peger | tone
+
+# --- fists and thumbs ---
+👍 | thumbs up | like, yes, good, ja, godt, tommel | tone
+👎 | thumbs down | dislike, no, bad, nej, dårligt, tommel | tone
+✊ | raised fist | power, solidarity, knytnæve, kamp | tone
+👊 | oncoming fist | punch, bump, knytnæve, slag | tone
+🤛 | left-facing fist | bump, punch, knytnæve, venstre | tone
+🤜 | right-facing fist | bump, punch, knytnæve, højre | tone
+
+# --- two hands ---
+👏 | clapping hands | applause, bravo, klapper, bifald | tone
+🙌 | raising hands | hooray, celebrate, hurra, jubel | tone
+🫶 | heart hands | love, care, kærlighed, hjerte | tone
+👐 | open hands | hug, jazz, åbne, hænder | tone
+🤲 | palms up together | pray, cup, beder, håndflader | tone
+🤝 | handshake | deal, agreement, aftale, håndtryk | tone
+🙏 | folded hands | please, thanks, pray, tak, beder, bøn | tone
+
+# --- hands doing things ---
+✍️ | writing hand | write, sign, skriver, underskrift | tone
+💅 | nail polish | manicure, beauty, neglelak, negle | tone
+🤳 | selfie | phone, camera, mobil, selvportræt | tone
+
+# --- body parts ---
+💪 | flexed biceps | strong, muscle, stærk, muskel | tone
+🦾 | mechanical arm | prosthetic, robot, protese, robotarm
+🦿 | mechanical leg | prosthetic, robot, protese, robotben
+🦵 | leg | kick, limb, ben, spark | tone
+🦶 | foot | kick, stomp, fod, tæer | tone
+👂 | ear | hear, listen, øre, lytte | tone
+🦻 | ear with hearing aid | deaf, accessibility, høreapparat, hørehæmmet | tone
+👃 | nose | smell, sniff, næse, lugte | tone
+🧠 | brain | smart, mind, hjerne, klog
+🫀 | anatomical heart | organ, pulse, hjerte, anatomi
+🫁 | lungs | breath, organ, lunger, vejrtrækning
+🦷 | tooth | dentist, teeth, tand, tandlæge
+🦴 | bone | skeleton, dog, knogle, kødben
+👀 | eyes | look, see, øjne, kigger
+👁️ | eye | look, see, øje, kigger
+👅 | tongue | lick, taste, tunge, slikke
+👄 | mouth | lips, kiss, mund, læber
+🫦 | biting lip | flirt, nervous, læbe, bider
+
+# --- people by age ---
+👶 | baby | newborn, infant, spædbarn, nyfødt | tone
+🧒 | child | kid, young, barn, unge | tone
+👦 | boy | kid, son, dreng, søn | tone
+👧 | girl | kid, daughter, pige, datter | tone
+🧑 | person | adult, human, menneske, voksen | tone
+👱 | person: blond hair | blonde, fair, lyshåret, blondine | tone
+🧑‍🦰 | person: red hair | redhead, ginger, rødhåret, rødt | tone
+🧑‍🦱 | person: curly hair | curls, afro, krøller, krøllet | tone
+🧑‍🦳 | person: white hair | grey, elderly, hvidhåret, gråhåret | tone
+🧑‍🦲 | person: bald | hairless, shaved, skaldet, isse | tone
+👨 | man | male, guy, mand, fyr | tone
+🧔 | person: beard | bearded, facial, skæg, skægget | tone
+👩 | woman | female, lady, kvinde, dame | tone
+🧓 | older person | senior, elderly, ældre, gammel | tone
+👴 | old man | grandpa, senior, bedstefar, gammel | tone
+👵 | old woman | grandma, senior, bedstemor, gammel | tone
+
+# --- gestures ---
+🙍 | person frowning | sad, upset, trist, sur | tone
+🙎 | person pouting | sulk, annoyed, mut, fornærmet | tone
+🙅 | person gesturing no | stop, forbidden, nej, forbudt | tone
+🙆 | person gesturing ok | yes, okay, ja, fint | tone
+💁 | person tipping hand | info, sassy, hjælp, oplysning | tone
+🙋 | person raising hand | question, me, spørgsmål, mig | tone
+🧏 | deaf person | hearing, sign, døv, tegnsprog | tone
+🙇 | person bowing | sorry, respect, undskyld, bukker | tone
+🤦 | person facepalming | facepalm, disbelief, suk, pinligt | tone
+🤷 | person shrugging | shrug, dunno, skuldertræk, ligeglad | tone
+
+# --- roles and professions ---
+🧑‍⚕️ | health worker | doctor, nurse, læge, sygeplejerske | tone
+🧑‍🎓 | student | graduate, school, studerende, elev | tone
+🧑‍🏫 | teacher | school, professor, lærer, underviser | tone
+🧑‍⚖️ | judge | law, court, dommer, ret | tone
+🧑‍🌾 | farmer | gardener, agriculture, landmand, bonde | tone
+🧑‍🍳 | cook | chef, kitchen, kok, køkken | tone
+🧑‍🔧 | mechanic | repair, plumber, mekaniker, håndværker | tone
+🧑‍🏭 | factory worker | industry, welder, fabriksarbejder, svejser | tone
+🧑‍💼 | office worker | business, manager, kontor, kontorarbejder | tone
+🧑‍🔬 | scientist | research, chemist, forsker, videnskab | tone
+🧑‍💻 | technologist | developer, coder, programmør, udvikler | tone
+🧑‍🎤 | singer | rockstar, music, sanger, musiker | tone
+🧑‍🎨 | artist | painter, palette, kunstner, maler | tone
+🧑‍✈️ | pilot | plane, captain, flyver, kaptajn | tone
+🧑‍🚀 | astronaut | space, rocket, rummand, rumfart | tone
+🧑‍🚒 | firefighter | fire, rescue, brandmand, brandvæsen | tone
+👮 | police officer | cop, law, politi, betjent | tone
+🕵️ | detective | spy, sleuth, detektiv, spion | tone
+💂 | guard | royal, soldier, garder, vagt | tone
+🥷 | ninja | stealth, fighter, kriger, skjult | tone
+👷 | construction worker | builder, helmet, bygningsarbejder, håndværker | tone
+🫅 | person with crown | royal, monarch, kongelig, regent | tone
+🤴 | prince | royal, king, prins, konge | tone
+👸 | princess | royal, queen, prinsesse, dronning | tone
+👳 | person wearing turban | headwear, sikh, hovedbeklædning | tone
+👲 | person with skullcap | hat, cap, kalot, hue | tone
+🧕 | woman with headscarf | hijab, muslim, tørklæde, kvinde | tone
+🤵 | person in tuxedo | groom, wedding, smoking, brudgom | tone
+👰 | person with veil | bride, wedding, brud, bryllup | tone
+🤰 | pregnant woman | pregnancy, expecting, gravid, graviditet | tone
+🫃 | pregnant man | belly, expecting, gravid, mave | tone
+🫄 | pregnant person | belly, expecting, gravid, graviditet | tone
+🤱 | breast-feeding | nursing, baby, amning, ammer | tone
+🧑‍🍼 | person feeding baby | bottle, nursing, sutteflaske, mader | tone
+
+# --- fantasy ---
+👼 | baby angel | cherub, cupid, engel, englebarn | tone
+🎅 | santa claus | christmas, xmas, julemand, jul | tone
+🤶 | mrs. claus | christmas, mother, julemor, jul | tone
+🧑‍🎄 | mx claus | christmas, santa, jul, nisse | tone
+🦸 | superhero | hero, power, superhelt, helt | tone
+🦹 | supervillain | villain, evil, superskurk, skurk | tone
+🧙 | mage | wizard, witch, troldmand, heks | tone
+🧚 | fairy | magic, wings, fe, alf | tone
+🧛 | vampire | dracula, undead, vampyr, blodsuger | tone
+🧜 | merperson | mermaid, sea, havfrue, havmand | tone
+🧝 | elf | fantasy, legolas, elver, alf | tone
+🧞 | genie | wish, lamp, ånd, lampeånd
+🧟 | zombie | undead, horror, udød, gys
+🧌 | troll | monster, fairytale, trold, eventyr
+
+# --- activities ---
+💆 | person getting massage | spa, relax, afslapning, wellness | tone
+💇 | person getting haircut | barber, salon, frisør, klipning | tone
+🚶 | person walking | walk, hike, går, gåtur | tone
+🧍 | person standing | stand, wait, står, venter | tone
+🧎 | person kneeling | kneel, knees, knæler, knæ | tone
+🧑‍🦯 | person with white cane | blind, accessibility, blindestok, synshandicap | tone
+🧑‍🦼 | person in motorized wheelchair | accessibility, disabled, kørestol, elkørestol | tone
+🧑‍🦽 | person in manual wheelchair | accessibility, disabled, kørestol, handicap | tone
+🏃 | person running | run, jog, løber, løb | tone
+💃 | woman dancing | dance, salsa, danser, dans | tone
+🕺 | man dancing | dance, disco, danser, dans | tone
+🕴️ | person in suit levitating | business, hover, jakkesæt, svæver | tone
+👯 | people with bunny ears | party, dancers, fest, danser
+🧖 | person in steamy room | sauna, spa, dampbad, wellness | tone
+🧗 | person climbing | climber, mountain, klatrer, klatring | tone
+🛀 | person taking bath | bathtub, wash, bad, karbad | tone
+🛌 | person in bed | sleep, hotel, sover, seng | tone
+
+# --- couples, families and groups ---
+🧑‍🤝‍🧑 | people holding hands | friends, couple, venner, par
+👭 | women holding hands | friends, couple, veninder, par | tone
+👫 | woman and man holding hands | couple, date, par, kærester | tone
+👬 | men holding hands | friends, couple, venner, par | tone
+💏 | kiss | couple, love, kys, kærester | tone
+💑 | couple with heart | love, romance, kærester, kærlighed | tone
+👪 | family | parents, children, familie, forældre
+🗣️ | speaking head | talk, shout, taler, råber
+👤 | bust in silhouette | user, profile, bruger, profil
+👥 | busts in silhouette | users, group, brugere, gruppe
+🫂 | people hugging | hug, comfort, kram, trøst
+👣 | footprints | steps, tracks, fodspor, trin
+🫆 | fingerprint | identity, biometric, fingeraftryk, aftryk

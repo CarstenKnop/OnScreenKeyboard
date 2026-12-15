@@ -1,0 +1,222 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id travel
+@icon 🚗
+@en Travel & places
+@da Rejser og steder
+
+# --- road vehicles ---
+🚗 | automobile | car, drive, bil, køre
+🚕 | taxi | cab, yellow, taxa, hyrevogn
+🚙 | sport utility vehicle | suv, car, bil, firehjulstrækker
+🚌 | bus | coach, transit, rutebil, kollektiv
+🚎 | trolleybus | tram, electric, elbus, trolleyvogn
+🏎️ | racing car | formula, f1, racerbil, formel
+🚓 | police car | cop, patrol, politibil, politi
+🚑 | ambulance | emergency, hospital, redning, udrykning
+🚒 | fire engine | truck, firefighter, brandbil, brandvæsen
+🚐 | minibus | van, shuttle, varevogn, bus
+🛻 | pickup truck | ute, cargo, ladvogn, bil
+🚚 | delivery truck | lorry, shipping, lastbil, levering
+🚛 | articulated lorry | truck, semi, lastbil, sættevogn
+🚜 | tractor | farm, agriculture, traktor, landbrug
+🦽 | manual wheelchair | accessibility, disabled, kørestol, handicap
+🦼 | motorized wheelchair | accessibility, electric, kørestol, elkørestol
+🛴 | kick scooter | ride, push, løbehjul, elløbehjul
+🚲 | bicycle | bike, cycling, cykel, cykle
+🛵 | motor scooter | vespa, moped, knallert
+🏍️ | motorcycle | bike, racing, motorcykel, mc
+🛺 | auto rickshaw | tuktuk, taxi, asien, trehjulet
+🛞 | wheel | tire, car, hjul, dæk
+🚨 | police car light | siren, emergency, udrykning, blink, sirene
+🚔 | oncoming police car | cop, patrol, politibil, politi
+🚍 | oncoming bus | coach, transit, rutebil, kollektiv
+🚘 | oncoming automobile | car, drive, bil, køre
+🚖 | oncoming taxi | cab, hail, taxa, hyrevogn
+
+# --- rail ---
+🚂 | locomotive | steam, train, damplokomotiv, tog
+🚆 | train | rail, travel, tog, jernbane
+🚄 | high-speed train | bullet, shinkansen, lyntog, tog
+🚅 | bullet train | shinkansen, fast, lyntog, hurtigtog
+🚈 | light rail | train, transit, letbane, tog
+🚇 | metro | subway, underground, undergrundsbane, tunnelbane
+🚊 | tram | streetcar, trolley, sporvogn, letbane
+🚋 | tram car | streetcar, trolley, sporvogn, letbane
+🚃 | railway car | train, carriage, togvogn, tog
+🚞 | mountain railway | train, alps, bjergbane, tog
+🚝 | monorail | train, rail, enskinnebane, tog
+🚉 | station | train, platform, togstation, banegård
+🚡 | aerial tramway | cable, gondola, svævebane, gondol
+🚠 | mountain cableway | gondola, lift, svævebane, bjergbane
+🚟 | suspension railway | monorail, hanging, svævebane, hængebane
+
+# --- air and space ---
+✈️ | airplane | flight, travel, fly, flyvemaskine
+🛫 | airplane departure | takeoff, flight, afgang, letter
+🛬 | airplane arrival | landing, flight, ankomst, lander
+🛩️ | small airplane | private, flight, sportsfly, privatfly
+💺 | seat | chair, plane, sæde, plads
+🚁 | helicopter | chopper, flight, helikopter, rotor
+🛰️ | satellite | space, orbit, satellit, rummet
+🚀 | rocket | space, launch, raket, rumfart
+🛸 | flying saucer | ufo, alien, rumskib, tallerken
+
+# --- water ---
+⛵ | sailboat | sailing, yacht, sejlbåd, sejle
+🛶 | canoe | kayak, paddle, kano, kajak
+🚤 | speedboat | motorboat, fast, speedbåd, motorbåd
+🛥️ | motor boat | yacht, cruiser, motorbåd, lystbåd
+🛳️ | passenger ship | cruise, liner, krydstogtskib, skib
+⛴️ | ferry | boat, crossing, færge, overfart
+🚢 | ship | boat, cruise, skib, båd
+🛟 | ring buoy | lifesaver, rescue, redningskrans, redning
+⚓ | anchor | ship, harbor, anker, havn
+
+# --- on the road ---
+⛽ | fuel pump | gas, petrol, benzin, tankstation
+🚧 | construction | roadwork, barrier, vejarbejde, afspærring
+🚦 | vertical traffic light | signal, stoplight, lyskryds, trafiklys
+🚥 | horizontal traffic light | signal, stoplight, lyssignal, trafiklys
+🚏 | bus stop | wait, transit, busstoppested, stoppested
+🛑 | stop sign | halt, octagon, stopskilt, stands
+🛣️ | motorway | highway, road, motorvej, vej
+🛤️ | railway track | train, rails, jernbanespor, skinner
+🛢️ | oil drum | barrel, petroleum, olietønde, tønde
+🗺️ | world map | atlas, travel, verdenskort, kort
+🧭 | compass | navigation, direction, kompas, retning
+🧳 | luggage | suitcase, travel, kuffert, bagage
+
+# --- world and landscapes ---
+🌍 | globe showing europe-africa | earth, world, jorden, verden, europa
+🌎 | globe showing americas | earth, world, jorden, verden, amerika
+🌏 | globe showing asia-australia | earth, world, jorden, verden, asien
+🌐 | globe with meridians | internet, web, world, netværk, verden
+🏔️ | snow-capped mountain | alps, peak, bjerg, sne
+⛰️ | mountain | hill, peak, bjerg, fjeld
+🌋 | volcano | eruption, lava, vulkan, udbrud
+🗻 | mount fuji | japan, mountain, bjerg, fujibjerget
+🏕️ | camping | tent, outdoors, lejr, telttur
+🏖️ | beach with umbrella | sand, summer, strand, parasol
+🏜️ | desert | sand, dry, ørken, tør
+🏝️ | desert island | tropical, palm, ø, palmeø
+🏞️ | national park | nature, landscape, nationalpark, natur
+
+# --- buildings ---
+🏠 | house | home, building, hus, hjem
+🏡 | house with garden | home, yard, hus, have
+🏘️ | houses | neighborhood, suburb, huse, kvarter
+🏚️ | derelict house | abandoned, haunted, forfaldent, ruin
+🛖 | hut | house, roundhouse, hytte, stråtag
+🏗️ | building construction | crane, site, byggeplads, kran
+🧱 | brick | wall, clay, mursten, mur
+🏢 | office building | work, city, kontor, kontorbygning
+🏬 | department store | shopping, mall, stormagasin, butik
+🏪 | convenience store | shop, market, kiosk, døgnkiosk
+🏤 | post office | mail, european, posthus, postkontor
+🏥 | hospital | doctor, medical, sygehus, læge
+🏦 | bank | money, finance, penge, pengeinstitut
+🏨 | hotel | lodging, stay, overnatning, ferie
+🏫 | school | education, classroom, skole, undervisning
+🏭 | factory | industry, pollution, fabrik, industri
+🏛️ | classical building | museum, temple, søjler, tempel
+🏟️ | stadium | arena, sports, stadion, kamp
+🏯 | japanese castle | fortress, pagoda, borg, japansk
+🏰 | castle | fortress, fairytale, slot, borg
+💒 | wedding | chapel, marriage, bryllup, kapel
+🗼 | tokyo tower | japan, landmark, tårn, vartegn
+🗽 | statue of liberty | newyork, usa, frihedsgudinden, amerika
+⛪ | church | christian, chapel, kirke, kristen
+🕌 | mosque | islam, muslim, moské, bedehus
+🛕 | hindu temple | hinduism, shrine, hindutempel, helligdom
+🕍 | synagogue | jewish, judaism, synagoge, jødisk
+⛩️ | shinto shrine | japan, torii, helligdom, japansk
+🕋 | kaaba | mecca, islam, mekka, muslim
+⛲ | fountain | water, park, springvand, vand
+⛺ | tent | camping, outdoors, telt, lejr
+
+# --- city views and amusements ---
+🌁 | foggy | fog, mist, tåge, tåget
+🌃 | night with stars | city, evening, nat, stjernenat
+🏙️ | cityscape | skyline, downtown, by, storby
+🌄 | sunrise over mountains | morning, dawn, solopgang, bjerge
+🌅 | sunrise | morning, dawn, solopgang, morgen
+🌆 | cityscape at dusk | evening, sunset, skumring, by
+🌇 | sunset | evening, dusk, solnedgang, aften
+🌉 | bridge at night | city, lights, bro, nat
+♨️ | hot springs | onsen, steam, varm, kilde
+🎠 | carousel horse | fair, ride, karrusel, tivoli
+🛝 | playground slide | park, children, rutsjebane, legeplads
+🎡 | ferris wheel | fair, amusement, pariserhjul, tivoli
+🎢 | roller coaster | amusement, ride, rutsjebane, tivoli
+💈 | barber pole | haircut, salon, frisør, barbersalon
+🎪 | circus tent | show, carnival, cirkus, cirkustelt
+
+# --- time ---
+⌛ | hourglass done | time, sand, timeglas, tid
+⏳ | hourglass not done | waiting, timer, timeglas, venter
+⌚ | watch | time, wrist, armbåndsur, ur
+⏰ | alarm clock | wake, morning, vækkeur, vække
+⏱️ | stopwatch | timer, sport, stopur, tidtagning
+⏲️ | timer clock | countdown, kitchen, minutur, æggeur
+🕰️ | mantelpiece clock | time, antique, kaminur, ur
+🕛 | twelve o'clock | time, noon, klokken, tolv
+🕐 | one o'clock | time, hour, klokken, et
+🕑 | two o'clock | time, hour, klokken, to
+🕒 | three o'clock | time, hour, klokken, tre
+🕓 | four o'clock | time, hour, klokken, fire
+🕔 | five o'clock | time, hour, klokken, fem
+🕕 | six o'clock | time, hour, klokken, seks
+🕖 | seven o'clock | time, hour, klokken, syv
+🕗 | eight o'clock | time, hour, klokken, otte
+🕘 | nine o'clock | time, hour, klokken, ni
+🕙 | ten o'clock | time, hour, klokken, ti
+🕚 | eleven o'clock | time, hour, klokken, elleve
+
+# --- sky and weather ---
+☀️ | sun | sunny, weather, sol, solskin
+🌞 | sun with face | sunny, summer, sol, sommer
+🌤️ | sun behind small cloud | weather, fair, letskyet, sol
+⛅ | sun behind cloud | weather, partly, letskyet, sol
+🌥️ | sun behind large cloud | weather, cloudy, skyet, sol
+☁️ | cloud | weather, overcast, sky, overskyet
+🌦️ | sun behind rain cloud | weather, showers, byger, regn
+🌧️ | cloud with rain | weather, rainy, regn, regnvejr
+⛈️ | cloud with lightning and rain | thunder, storm, torden, tordenvejr
+🌩️ | cloud with lightning | thunder, storm, lyn, torden
+🌨️ | cloud with snow | weather, snowy, sne, snevejr
+❄️ | snowflake | winter, cold, snefnug, vinter
+☃️ | snowman | winter, snow, snemand, vinter
+⛄ | snowman without snow | winter, frosty, snemand, vinter
+🌬️ | wind face | blow, breeze, vind, blæst
+🌪️ | tornado | twister, storm, hvirvelvind, skypumpe
+🌫️ | fog | mist, haze, tåge, dis
+🌀 | cyclone | hurricane, spiral, orkan, cyklon
+🌈 | rainbow | pride, colors, regnbue, farver
+🌂 | closed umbrella | rain, weather, paraply, regn
+☂️ | umbrella | rain, weather, paraply, regn
+☔ | umbrella with rain drops | rainy, weather, paraply, regnvejr
+⛱️ | umbrella on ground | beach, sun, parasol, strand
+⚡ | high voltage | lightning, electric, lyn, strøm
+🔥 | fire | hot, flame, lit, ild, flamme
+💧 | droplet | water, drop, dråbe, vand
+🌊 | water wave | ocean, sea, bølge, hav
+🌡️ | thermometer | temperature, weather, termometer, temperatur
+⭐ | star | favorite, night, stjerne, favorit
+🌟 | glowing star | shine, sparkle, stjerne, skinner
+🌠 | shooting star | wish, meteor, stjerneskud, ønske
+🌌 | milky way | galaxy, space, mælkevejen, galakse
+☄️ | comet | space, meteor, komet, rummet
+🪐 | ringed planet | saturn, space, rummet, ringe
+🌙 | crescent moon | night, sleep, måne, nat, halvmåne
+🌑 | new moon | dark, night, nymåne, måne
+🌒 | waxing crescent moon | night, phase, tiltagende, måne
+🌓 | first quarter moon | night, half, halvmåne, måne
+🌔 | waxing gibbous moon | night, phase, tiltagende, måne
+🌕 | full moon | night, lunar, fuldmåne, måne
+🌖 | waning gibbous moon | night, phase, aftagende, måne
+🌗 | last quarter moon | night, half, halvmåne, måne
+🌘 | waning crescent moon | night, phase, aftagende, måne
+🌚 | new moon face | dark, creepy, nymåne, måneansigt
+🌝 | full moon face | night, smile, fuldmåne, måneansigt
+🌛 | first quarter moon face | night, sleep, måne, måneansigt
+🌜 | last quarter moon face | night, sleep, måne, måneansigt

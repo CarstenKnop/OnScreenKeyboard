@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <assemblyIdentity version="0.2.0.0" name="OnScreenKeyboard.app" />
+
+  <!--
+    The signed per-machine copy. Built only by installer/Setup (MSBuild property UiAccess=true); never
+    debug with it: daily development and every test use app.manifest.
+
+    uiAccess="true" lets the keyboard type into windows that run as administrator (an elevated PowerShell,
+    Task Manager). The level stays asInvoker, so Windows asks nothing when the keyboard starts. Windows
+    grants the UI access only when all of these hold; otherwise the program does not start at all:
+      - the EXE has an Authenticode signature that chains to a certificate in LocalMachine\Root
+        (setup signs every release with its own one-time certificate and trusts exactly that one);
+      - the EXE lies under C:\Program Files (Windows checks the path only, so the install folder must
+        never become writable for normal users);
+      - it is started through the shell: a shortcut, Explorer, the Run key, ShellExecute. CreateProcess
+        (and Process.Start without UseShellExecute) fails with error 740.
+  -->
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v2">
+    <security>
+      <requestedPrivileges xmlns="urn:schemas-microsoft-com:asm.v3">
+        <requestedExecutionLevel level="asInvoker" uiAccess="true" />
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <!-- Windows 10 and Windows 11 -->
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}" />
+    </application>
+  </compatibility>
+
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+    </windowsSettings>
+  </application>
+</assembly>

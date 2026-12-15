@@ -1,0 +1,150 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id food
+@icon 🍔
+@en Food & drink
+@da Mad og drikke
+
+# --- fruit ---
+🍎 | red apple | fruit, healthy, æble, frugt
+🍏 | green apple | fruit, sour, æble, frugt
+🍐 | pear | fruit, juicy, pære, frugt
+🍊 | tangerine | orange, mandarin, appelsin, klementin
+🍋 | lemon | citrus, sour, citron, sur
+🍋‍🟩 | lime | citrus, green, limefrugt, grøn
+🍌 | banana | fruit, yellow, banan, frugt
+🍉 | watermelon | fruit, summer, vandmelon, sommer
+🍇 | grapes | fruit, wine, vindruer, druer
+🍓 | strawberry | berry, summer, jordbær, bær
+🫐 | blueberries | berry, bilberry, blåbær, bær
+🍈 | melon | fruit, cantaloupe, honningmelon, frugt
+🍒 | cherries | berry, fruit, kirsebær, bær
+🍑 | peach | fruit, butt, fersken, numse
+🥭 | mango | fruit, tropical, frugt, tropisk
+🍍 | pineapple | fruit, tropical, ananas, frugt
+🥥 | coconut | palm, tropical, kokosnød, kokos
+🥝 | kiwi fruit | green, tropical, grøn, frugt
+
+# --- vegetables ---
+🍅 | tomato | vegetable, red, tomat, grøntsag
+🍆 | eggplant | aubergine, vegetable, grøntsag, lilla
+🥑 | avocado | guacamole, green, grøn, frugt
+🫛 | pea pod | beans, vegetable, ærter, ærtebælg
+🥦 | broccoli | vegetable, green, grøntsag, grøn
+🥬 | leafy green | lettuce, cabbage, salat, kål
+🥒 | cucumber | pickle, vegetable, agurk, grøntsag
+🌶️ | hot pepper | chili, spicy, stærk, krydret
+🫑 | bell pepper | capsicum, vegetable, peberfrugt, grøntsag
+🌽 | ear of corn | maize, cob, majs, majskolbe
+🥕 | carrot | vegetable, orange, gulerod, grøntsag
+🫒 | olive | mediterranean, oil, oliven, olie
+🧄 | garlic | flavor, vampire, hvidløg, krydderi
+🧅 | onion | vegetable, cry, løg, grøntsag
+🥔 | potato | vegetable, spud, kartoffel, grøntsag
+🍠 | roasted sweet potato | yam, vegetable, batat, sødkartoffel
+🫚 | ginger root | spice, flavor, ingefær, krydderi
+🫜 | root vegetable | beet, turnip, rodfrugt, rødbede, roe
+🫘 | beans | kidney, legume, bønner, bælgfrugt
+🥜 | peanuts | nuts, snack, jordnødder, nødder
+🌰 | chestnut | nut, autumn, kastanje, nød
+
+# --- bread, meat and fast food ---
+🍞 | bread | loaf, toast, brød, franskbrød
+🥐 | croissant | french, breakfast, morgenmad, bagværk
+🥖 | baguette bread | french, loaf, flute, brød
+🫓 | flatbread | naan, pita, fladbrød, pitabrød
+🥨 | pretzel | twisted, snack, kringle, saltkringle
+🥯 | bagel | bakery, breakfast, bolle, morgenmad
+🥞 | pancakes | breakfast, crepe, pandekager, morgenmad
+🧇 | waffle | breakfast, syrup, vaffel, morgenmad
+🧀 | cheese wedge | cheddar, dairy, ost, mejeri
+🍖 | meat on bone | barbecue, drumstick, kød, kødben
+🍗 | poultry leg | chicken, drumstick, kyllingelår, kylling
+🥩 | cut of meat | steak, beef, bøf, kød
+🥓 | bacon | breakfast, pork, flæsk, morgenmad
+🍔 | hamburger | burger, fastfood, cheeseburger, bøfsandwich
+🍟 | french fries | chips, fastfood, pommes, pomfritter
+🍕 | pizza | slice, italian, italiensk, pepperoni
+🌭 | hot dog | sausage, frankfurter, pølse, hotdog
+🥪 | sandwich | lunch, toast, madpakke, frokost
+🌮 | taco | mexican, tortilla, mexicansk, tacoskal
+🌯 | burrito | mexican, wrap, mexicansk, tortilla
+🫔 | tamale | mexican, wrapped, mexicansk, majs
+🥙 | stuffed flatbread | kebab, falafel, gyros, pitabrød, shawarma
+🧆 | falafel | chickpea, meatball, kikærter, vegetar
+🥚 | egg | breakfast, chicken, æg, morgenmad
+🍳 | cooking | frying, egg, stegepande, spejlæg
+🥘 | shallow pan of food | paella, casserole, pande, gryderet
+🍲 | pot of food | stew, soup, gryde, gryderet
+🫕 | fondue | cheese, melted, ost, gryde
+🥣 | bowl with spoon | cereal, porridge, morgenmad, grød, skål
+🥗 | green salad | healthy, vegetables, salat, sund
+🍿 | popcorn | movie, snack, biograf, film
+🧈 | butter | dairy, spread, smør, mejeri
+🧂 | salt | shaker, seasoning, krydderi, saltbøsse
+🥫 | canned food | can, tin, dåse, dåsemad
+
+# --- asian food ---
+🍱 | bento box | japanese, lunch, madkasse, japansk
+🍘 | rice cracker | japanese, snack, riskiks, japansk
+🍙 | rice ball | onigiri, japanese, risbolle, japansk
+🍚 | cooked rice | bowl, asian, ris, skål
+🍛 | curry rice | indian, spicy, karry, ris
+🍜 | steaming bowl | noodles, ramen, nudler, suppe
+🍝 | spaghetti | pasta, italian, italiensk, bolognese
+🍢 | oden | skewer, japanese, spyd, japansk
+🍣 | sushi | japanese, fish, japansk, fisk
+🍤 | fried shrimp | prawn, tempura, reje, friturestegt
+🍥 | fish cake with swirl | narutomaki, japanese, fiskekage, japansk
+🥮 | moon cake | autumn, chinese, månekage, kinesisk
+🍡 | dango | sweet, japanese, dessert, japansk
+🥟 | dumpling | gyoza, potsticker, melbolle, dampet
+🥠 | fortune cookie | prophecy, chinese, lykkekage, kinesisk
+🥡 | takeout box | takeaway, noodles, kinesisk, nudelboks
+🦪 | oyster | pearl, seafood, østers, skaldyr
+
+# --- sweets ---
+🍦 | soft ice cream | softice, cone, isvaffel, is
+🍧 | shaved ice | slush, dessert, slushice, is
+🍨 | ice cream | sundae, dessert, is, flødeis
+🍩 | doughnut | donut, sweet, munkering, sød
+🍪 | cookie | biscuit, chocolate, småkage, kiks
+🎂 | birthday cake | party, celebration, fødselsdag, lagkage
+🍰 | shortcake | cake, slice, kage, lagkage
+🧁 | cupcake | muffin, sweet, kage, sød
+🥧 | pie | tart, pastry, tærte, kage
+🍫 | chocolate bar | cocoa, sweet, chokolade, sød
+🍬 | candy | sweet, bonbon, slik, bolsje
+🍭 | lollipop | candy, sweet, slikkepind, slik
+🍮 | custard | pudding, flan, budding, dessert
+🍯 | honey pot | sweet, bees, honning, krukke
+
+# --- drinks ---
+🍼 | baby bottle | milk, infant, sutteflaske, mælk
+🥛 | glass of milk | drink, dairy, mælk, glas
+☕ | hot beverage | coffee, tea, kaffe, te, kop
+🫖 | teapot | tea, brew, tekande, te
+🍵 | teacup without handle | tea, matcha, te, tekop
+🍶 | sake | japanese, rice, risvin, japansk
+🍾 | bottle with popping cork | champagne, celebrate, fest, nytår
+🍷 | wine glass | red, drink, vin, rødvin, vinglas
+🍸 | cocktail glass | martini, drink, bar, drinks
+🍹 | tropical drink | cocktail, vacation, paraplydrink, ferie
+🍺 | beer mug | pint, lager, øl, fadøl
+🍻 | clinking beer mugs | cheers, toast, skål, øl
+🥂 | clinking glasses | cheers, champagne, skål, fejre
+🥃 | tumbler glass | whisky, liquor, spiritus, shot
+🫗 | pouring liquid | spill, drink, hælder, væske
+🥤 | cup with straw | soda, juice, sodavand, sugerør
+🧋 | bubble tea | boba, milk, tapioka, mælkete
+🧃 | beverage box | juice, carton, juicebrik, saft
+🧉 | mate | drink, tea, te, yerba
+🧊 | ice | cube, cold, isterning, kold
+
+# --- tableware ---
+🥢 | chopsticks | sushi, asian, spisepinde, pinde
+🍽️ | fork and knife with plate | dinner, meal, tallerken, middag
+🍴 | fork and knife | cutlery, eat, bestik, spise
+🥄 | spoon | cutlery, eat, ske, bestik
+🔪 | kitchen knife | cut, chef, kniv, køkkenkniv
+🫙 | jar | container, empty, glas, krukke, syltetøjsglas
+🏺 | amphora | vase, jar, krukke, oldtid

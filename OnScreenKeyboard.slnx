@@ -1,0 +1,25 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OnScreenKeyboard.App/OnScreenKeyboard.App.csproj" />
+    <Project Path="src/OnScreenKeyboard.Core/OnScreenKeyboard.Core.csproj" />
+    <Project Path="src/OnScreenKeyboard.Docking/OnScreenKeyboard.Docking.csproj" />
+    <Project Path="src/OnScreenKeyboard.EmojiRendering/OnScreenKeyboard.EmojiRendering.csproj" />
+    <Project Path="src/OnScreenKeyboard.FocusTracking/OnScreenKeyboard.FocusTracking.csproj" />
+    <Project Path="src/OnScreenKeyboard.Prediction/OnScreenKeyboard.Prediction.csproj" />
+    <Project Path="src/OnScreenKeyboard.Touchpad/OnScreenKeyboard.Touchpad.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OnScreenKeyboard.Core.Tests/OnScreenKeyboard.Core.Tests.csproj" />
+    <Project Path="tests/OnScreenKeyboard.Docking.Tests/OnScreenKeyboard.Docking.Tests.csproj" />
+    <Project Path="tests/OnScreenKeyboard.Prediction.Tests/OnScreenKeyboard.Prediction.Tests.csproj" />
+    <Project Path="tests/OnScreenKeyboard.Touchpad.Tests/OnScreenKeyboard.Touchpad.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/DockProbe/DockProbe.csproj" />
+    <Project Path="tools/EmojiProbe/EmojiProbe.csproj" />
+    <Project Path="tools/FocusProbe/FocusProbe.csproj" />
+    <Project Path="tools/LayoutGen/LayoutGen.csproj" />
+    <Project Path="tools/ReleaseSigner/ReleaseSigner.csproj" />
+    <Project Path="tools/TouchTest/TouchTest.csproj" />
+  </Folder>
+</Solution>

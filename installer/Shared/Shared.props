@@ -1,0 +1,25 @@
+<Project>
+
+  <!-- Common to Setup and Uninstall: the shared code and its .NET Framework 4.8 references. -->
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>OnScreenKeyboard.Setup</RootNamespace>
+    <ApplicationManifest>$(MSBuildThisFileDirectory)app.manifest</ApplicationManifest>
+    <ApplicationIcon>$(MSBuildThisFileDirectory)..\..\src\OnScreenKeyboard.App\app.ico</ApplicationIcon>
+    <!-- 64-bit on 64-bit Windows, like the keyboard. -->
+    <Prefer32Bit>false</Prefer32Bit>
+    <Product>On-Screen Keyboard</Product>
+    <!-- Use the .NET Framework 4.8 targeting pack when it is installed, so the build downloads nothing. -->
+    <AutomaticallyUseReferenceAssemblyPackages Condition="Exists('$(MSBuildProgramFiles32)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8\mscorlib.dll')">false</AutomaticallyUseReferenceAssemblyPackages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)*.cs" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+</Project>

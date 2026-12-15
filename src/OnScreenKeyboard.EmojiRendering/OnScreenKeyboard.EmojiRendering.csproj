@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Colour emoji rasteriser (DirectWrite + Direct2D + WIC through hand-written COM interop).
+    Deliberately free of WPF, WinForms and NuGet dependencies: the keyboard runs with uiAccess,
+    so everything this library loads comes from the .NET runtime or from System32.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>OnScreenKeyboard.EmojiRendering</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,298 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id objects
+@icon 💡
+@en Objects
+@da Genstande
+
+# --- phone and computer ---
+📱 | mobile phone | smartphone, cell, mobil, telefon
+📲 | mobile phone with arrow | call, receive, mobil, opkald
+☎️ | telephone | phone, landline, telefon, fastnet
+📞 | telephone receiver | phone, call, telefonrør, ring
+📟 | pager | beeper, bleep, personsøger, bipper
+📠 | fax machine | facsimile, office, telefax, kontor
+🔋 | battery | power, charge, batteri, strøm
+🪫 | low battery | empty, drained, fladt, batteri
+🔌 | electric plug | power, socket, stik, strøm
+💻 | laptop | computer, pc, bærbar, notebook
+🖥️ | desktop computer | pc, monitor, skærm, stationær
+🖨️ | printer | print, office, printe, udskriv
+⌨️ | keyboard | type, computer, tastatur, taster
+🖱️ | computer mouse | click, pointer, mus, klik
+🖲️ | trackball | pointer, device, pegeredskab, kugle
+💽 | computer disk | minidisc, storage, minidisk, lager
+💾 | floppy disk | save, storage, diskette, gem
+💿 | optical disk | cd, compact, skive, musik
+📀 | dvd | disc, movie, film, skive
+🧮 | abacus | calculate, count, kugleramme, regne
+
+# --- light and video ---
+🎥 | movie camera | film, cinema, filmkamera, biograf
+🎞️ | film frames | cinema, movie, filmstrimmel, biograf
+📽️ | film projector | cinema, movie, projektor, biograf
+🎬 | clapper board | movie, action, klaptræ, film
+📺 | television | tv, show, fjernsyn, skærm
+📷 | camera | photo, picture, kamera, foto
+📸 | camera with flash | photo, snapshot, kamera, blitz
+📹 | video camera | camcorder, record, videokamera, optage
+📼 | videocassette | vhs, tape, videobånd, kassette
+🔍 | magnifying glass tilted left | search, find, zoom, søg, lup
+🔎 | magnifying glass tilted right | search, find, zoom, søg, lup
+🕯️ | candle | light, flame, stearinlys, lys, hygge
+💡 | light bulb | idea, lamp, pære, idé
+🔦 | flashlight | torch, light, lommelygte, lygte
+🏮 | red paper lantern | japanese, izakaya, papirlanterne, lampe
+🪔 | diya lamp | diwali, oil, olielampe, lys
+
+# --- sound and music ---
+🔇 | muted speaker | silent, mute, lydløs, lyd
+🔈 | speaker low volume | sound, quiet, lyd, lav
+🔉 | speaker medium volume | sound, lower, lyd, mellem
+🔊 | speaker high volume | sound, loud, lyd, høj
+📢 | loudspeaker | announcement, public, højttaler, meddelelse
+📣 | megaphone | cheer, shout, megafon, råbe
+📯 | postal horn | mail, bugle, posthorn, post
+🔔 | bell | notification, ring, klokke, notifikation
+🔕 | bell with slash | silent, mute, lydløs, klokke
+🎼 | musical score | notes, treble, noder, nodeark
+🎵 | musical note | music, song, node, musik
+🎶 | musical notes | music, melody, noder, musik
+🎙️ | studio microphone | podcast, record, mikrofon, optagelse
+🎚️ | level slider | volume, mixer, skyder, lydstyrke
+🎛️ | control knobs | mixer, dials, knapper, mixerpult
+🎤 | microphone | karaoke, sing, mikrofon, synge
+🎧 | headphone | music, earphones, høretelefoner, hovedtelefoner
+📻 | radio | broadcast, fm, podcast, udsendelse
+🎷 | saxophone | jazz, sax, saxofon, blæser
+🪗 | accordion | squeezebox, music, harmonika, trækspil
+🎸 | guitar | rock, strings, musik, strenge
+🎹 | musical keyboard | piano, keys, klaver, tangenter
+🎺 | trumpet | brass, horn, trompet, blæser
+🎻 | violin | fiddle, orchestra, strygere, orkester
+🪉 | harp | strings, orchestra, harpe, strenge
+🪕 | banjo | country, strings, bluegrass, strenge
+🥁 | drum | drumsticks, beat, tromme, trommer
+🪘 | long drum | conga, beat, tromme, djembe
+🪇 | maracas | shake, rattle, rasle, rumbakugler
+🪈 | flute | recorder, woodwind, fløjte, blokfløjte
+
+# --- books and paper ---
+📖 | open book | read, novel, bog, læse
+📕 | closed book | read, red, bog, lukket
+📗 | green book | read, library, bog, grøn
+📘 | blue book | read, library, bog, blå
+📙 | orange book | read, library, bog, lærebog
+📚 | books | library, study, bøger, bibliotek
+📓 | notebook | notes, school, notesbog, hæfte
+📔 | notebook with decorative cover | journal, diary, notesbog, dagbog
+📒 | ledger | notes, accounts, regnskab, kladdehæfte
+📃 | page with curl | document, paper, dokument, side
+📄 | page facing up | document, paper, dokument, ark
+📜 | scroll | parchment, ancient, skriftrulle, pergament
+📰 | newspaper | news, press, avis, nyheder
+🗞️ | rolled-up newspaper | news, press, avis, nyheder
+📑 | bookmark tabs | index, sticky, faneblade, mærker
+🔖 | bookmark | tag, save, bogmærke, mærke
+🏷️ | label | tag, price, mærkat, prisskilt
+
+# --- money ---
+💰 | money bag | dollar, rich, penge, pengepose
+🪙 | coin | money, gold, mønt, penge
+💴 | yen banknote | money, japan, pengeseddel, seddel
+💵 | dollar banknote | money, cash, pengeseddel, kontanter
+💶 | euro banknote | money, cash, pengeseddel, kontanter
+💷 | pound banknote | money, sterling, pengeseddel, pund
+💸 | money with wings | spend, expensive, dyrt, udgift
+💳 | credit card | payment, visa, betalingskort, dankort
+🧾 | receipt | bill, invoice, kvittering, bon
+
+# --- mail ---
+✉️ | envelope | mail, letter, brev, kuvert
+📧 | e-mail | email, message, besked, post
+📨 | incoming envelope | mail, receive, modtag, brev
+📩 | envelope with arrow | send, mail, afsend, brev
+📤 | outbox tray | sent, upload, udbakke, sendt
+📥 | inbox tray | received, download, indbakke, modtaget
+📦 | package | box, parcel, pakke, kasse
+📫 | closed mailbox with raised flag | mail, post, postkasse, brev
+📪 | closed mailbox with lowered flag | mail, empty, postkasse, tom
+📬 | open mailbox with raised flag | mail, letter, postkasse, brev
+📭 | open mailbox with lowered flag | mail, empty, postkasse, tom
+📮 | postbox | mail, letter, postkasse, brev
+🗳️ | ballot box with ballot | vote, election, stemmeurne, valg
+
+# --- writing ---
+✏️ | pencil | write, draw, blyant, skrive
+✒️ | black nib | pen, ink, fyldepen, blæk
+🖋️ | fountain pen | ink, write, fyldepen, blæk
+🖊️ | pen | ballpoint, write, kuglepen, skrive
+🖌️ | paintbrush | paint, art, pensel, male
+🖍️ | crayon | draw, color, farvekridt, tegne
+📝 | memo | note, write, notat, huskeseddel
+
+# --- office ---
+💼 | briefcase | business, work, mappe, arbejde
+📁 | file folder | directory, files, mappe, filer
+📂 | open file folder | directory, files, mappe, åben
+🗂️ | card index dividers | organize, tabs, kartotek, faneblade
+📅 | calendar | date, schedule, kalender, dato
+📆 | tear-off calendar | date, schedule, kalender, dato
+🗒️ | spiral notepad | notes, memo, notesblok, blok
+🗓️ | spiral calendar | date, planner, kalender, planlægning
+📇 | card index | rolodex, contacts, kartotek, kontakter
+📈 | chart increasing | graph, growth, graf, stigning
+📉 | chart decreasing | graph, decline, graf, fald
+📊 | bar chart | graph, statistics, søjlediagram, statistik
+📋 | clipboard | paste, list, udklipsholder, liste
+📌 | pushpin | pin, location, tegnestift, nål
+📍 | round pushpin | location, map, kortnål, sted
+📎 | paperclip | attachment, clip, papirclips, vedhæft
+🖇️ | linked paperclips | attachment, chain, papirclips, kæde
+📏 | straight ruler | measure, length, lineal, måle
+📐 | triangular ruler | geometry, angle, tegnetrekant, vinkel
+✂️ | scissors | cut, snip, saks, klippe
+🗃️ | card file box | archive, storage, kartotekskasse, arkiv
+🗄️ | file cabinet | archive, storage, arkivskab, arkiv
+🗑️ | wastebasket | trash, delete, papirkurv, slet, skraldespand
+
+# --- locks and keys ---
+🔒 | locked | padlock, secure, lås, låst
+🔓 | unlocked | padlock, open, lås, ulåst
+🔏 | locked with pen | privacy, signed, lås, fortrolig
+🔐 | locked with key | secure, private, lås, nøgle
+🔑 | key | password, unlock, nøgle, adgangskode
+🗝️ | old key | antique, vintage, nøgle, gammel
+
+# --- tools ---
+🔨 | hammer | tool, build, værktøj, søm
+🪓 | axe | chop, wood, økse, hugge
+⛏️ | pick | mining, dig, hakke, mine
+🪏 | shovel | dig, spade, skovl, grave
+⚒️ | hammer and pick | mining, tools, værktøj, minedrift
+🛠️ | hammer and wrench | tools, repair, værktøj, reparation
+🗡️ | dagger | knife, blade, dolk, kniv
+⚔️ | crossed swords | battle, fight, sværd, kamp
+💣 | bomb | explosive, boom, bombe, sprængstof
+🛡️ | shield | defense, protection, skjold, beskyttelse
+🪚 | carpentry saw | tool, cut, sav, tømrer
+🔧 | wrench | spanner, tool, skruenøgle, værktøj
+🪛 | screwdriver | tool, screw, skruetrækker, værktøj
+🔩 | nut and bolt | screw, hardware, møtrik, skrue
+⚙️ | gear | settings, cog, tandhjul, indstillinger
+🗜️ | clamp | vice, compress, skruetvinge, komprimer
+⚖️ | balance scale | justice, law, vægt, retfærdighed
+🦯 | white cane | blind, accessibility, blindestok, synshandicap
+🔗 | link | chain, url, kæde, hyperlink
+⛓️ | chains | links, metal, kæder, lænker
+⛓️‍💥 | broken chain | freedom, break, brudt, kæde, frihed
+🪝 | hook | catch, hang, krog, fiskekrog
+🧰 | toolbox | tools, repair, værktøjskasse, værktøj
+🧲 | magnet | attract, horseshoe, magnetisk, tiltrække
+🪜 | ladder | climb, step, stige, klatre
+
+# --- science and medicine ---
+⚗️ | alembic | chemistry, distill, kemi, destillation
+🧪 | test tube | chemistry, lab, reagensglas, kemi
+🧫 | petri dish | bacteria, lab, petriskål, bakterier
+🧬 | dna | genetics, gene, gener, arvemasse
+🔬 | microscope | science, lab, mikroskop, videnskab
+🔭 | telescope | astronomy, stars, teleskop, kikkert
+📡 | satellite antenna | dish, signal, parabol, antenne
+💉 | syringe | vaccine, injection, sprøjte, vaccination
+🩸 | drop of blood | donation, bleed, bloddråbe, blod
+💊 | pill | medicine, drug, pille, medicin
+🩹 | adhesive bandage | plaster, bandaid, hæfteplaster, sår
+🩼 | crutch | injury, cane, krykke, skadet
+🩺 | stethoscope | doctor, medical, stetoskop, læge
+🩻 | x-ray | skeleton, bones, røntgen, røntgenbillede
+
+# --- household ---
+🚪 | door | entrance, exit, dør, indgang
+🛗 | elevator | lift, floor, etage, op
+🪞 | mirror | reflection, looking, spejl, spejlbillede
+🪟 | window | view, glass, vindue, rude
+🛏️ | bed | sleep, bedroom, seng, sove
+🛋️ | couch and lamp | sofa, lounge, stue, hygge
+🪑 | chair | seat, sit, stol, sidde
+🚽 | toilet | wc, bathroom, loo, badeværelse, kumme
+🪠 | plunger | clog, drain, svupper, vvs
+🚿 | shower | bath, wash, bruser, brusebad
+🛁 | bathtub | bath, soak, badekar, bad
+🪤 | mouse trap | snare, rodent, musefælde, fælde
+🪒 | razor | shave, blade, barberskraber, barbere
+🧴 | lotion bottle | cream, shampoo, creme, solcreme
+🧷 | safety pin | diaper, punk, sikkerhedsnål, nål
+🧹 | broom | sweep, clean, kost, feje
+🧺 | basket | laundry, picnic, kurv, vasketøj
+🧻 | roll of paper | toilet, tissue, toiletpapir, køkkenrulle
+🪣 | bucket | pail, water, spand, vand
+🧼 | soap | wash, clean, sæbe, vaske
+🫧 | bubbles | soap, foam, bobler, sæbebobler
+🪥 | toothbrush | teeth, dental, tandbørste, tænder
+🧽 | sponge | clean, absorb, svamp, rengøring
+🧯 | fire extinguisher | quench, safety, brandslukker, slukke
+🛒 | shopping cart | trolley, buy, indkøbsvogn, indkøb
+🛎️ | bellhop bell | hotel, service, receptionsklokke, ringeklokke
+
+# --- clothing and accessories ---
+👓 | glasses | eyewear, spectacles, briller, syn
+🕶️ | sunglasses | shades, cool, solbriller, sol
+🥽 | goggles | swimming, safety, beskyttelsesbriller, svømmebriller
+🥼 | lab coat | scientist, doctor, kittel, laboratorium
+🦺 | safety vest | hi-vis, emergency, sikkerhedsvest, refleksvest
+👔 | necktie | shirt, formal, slips, skjorte
+👕 | t-shirt | tee, top, trøje, bluse
+👖 | jeans | pants, trousers, bukser, cowboybukser
+🧣 | scarf | winter, neck, halstørklæde, vinter
+🧤 | gloves | winter, hands, handsker, vanter
+🧥 | coat | jacket, winter, frakke, jakke
+🧦 | socks | stockings, feet, sokker, strømper
+👗 | dress | gown, fashion, kjole, mode
+👘 | kimono | japanese, robe, japansk, kåbe
+🥻 | sari | indian, dress, indisk, kjole
+🩱 | one-piece swimsuit | bathing, beach, badedragt, strand
+🩲 | briefs | underwear, speedo, underbukser, badebukser
+🩳 | shorts | pants, summer, badeshorts, sommer
+👙 | bikini | swimsuit, beach, badetøj, strand
+👚 | woman's clothes | blouse, top, bluse, dametøj
+👛 | purse | wallet, coins, pung, møntpung
+👜 | handbag | bag, fashion, håndtaske, taske
+👝 | clutch bag | pouch, purse, toilettaske, etui
+🛍️ | shopping bags | mall, buy, indkøbsposer, shoppe
+🎒 | backpack | school, rucksack, rygsæk, skoletaske
+🩴 | thong sandal | flipflop, beach, klipklapper, strand
+👞 | man's shoe | dress, leather, herresko, sko
+👟 | running shoe | sneaker, trainer, løbesko, kondisko
+🥾 | hiking boot | trekking, outdoor, vandrestøvle, støvle
+🥿 | flat shoe | ballet, slipper, ballerinasko, sko
+👠 | high-heeled shoe | pump, stiletto, højhælet, stilet
+👡 | woman's sandal | summer, shoe, damesko, sommer
+🩰 | ballet shoes | dance, ballerina, balletsko, dans
+👢 | woman's boot | boots, fashion, støvle, damestøvle
+👑 | crown | king, queen, royal, krone, konge
+👒 | woman's hat | sun, summer, damehat, solhat
+🎩 | top hat | magic, gentleman, cylinderhat, tryllekunstner
+🎓 | graduation cap | student, university, studenterhue, eksamen
+🧢 | billed cap | baseball, hat, kasket, baseballkasket
+🪖 | military helmet | army, soldier, hjelm, militær
+⛑️ | rescue worker's helmet | aid, cross, redningshjelm, hjelm
+📿 | prayer beads | rosary, necklace, bedekrans, rosenkrans
+💄 | lipstick | makeup, cosmetics, læbestift, sminke
+💍 | ring | wedding, engagement, vielsesring, forlovelse
+💎 | gem stone | diamond, jewel, diamant, ædelsten
+🪭 | folding hand fan | cool, flutter, vifte, varm
+🪮 | hair pick | comb, afro, kam, hår
+
+# --- other objects ---
+🔮 | crystal ball | fortune, magic, krystalkugle, spådom
+🪄 | magic wand | wizard, spell, tryllestav, trylle
+🧿 | nazar amulet | talisman, charm, øje, beskyttelse
+🪬 | hamsa | amulet, protection, hånd, beskyttelse
+🔫 | water pistol | gun, squirt, vandpistol, skyde
+🚬 | cigarette | smoking, tobacco, cigaret, rygning
+⚰️ | coffin | funeral, death, kiste, begravelse
+🪦 | headstone | grave, cemetery, gravsten, kirkegård
+⚱️ | funeral urn | ashes, death, urne, aske
+🗿 | moai | statue, stone, påskeøen, stenstatue
+🪧 | placard | sign, protest, skilt, demonstration
+🪪 | identification card | id, license, legitimation, kørekort

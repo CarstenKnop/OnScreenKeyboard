@@ -1,0 +1,129 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    OnScreenKeyboard-Setup.exe installs the keyboard for everyone on the PC, into C:\Program Files\OnScreenKeyboard,
+    so that it can also type into windows that run as administrator. Windows asks for administrator approval once,
+    for the machine-wide part only; the window and the user's own settings run with the user's own rights.
+
+      dotnet build installer/Setup -c Release                              (64-bit Intel/AMD PCs)
+      dotnet build installer/Setup -c Release -p:PayloadRuntime=win-arm64  (ARM PCs)
+
+    The result is copied to artifacts/installer/OnScreenKeyboard-Setup-<version>-<x64|arm64>.exe. Build the two
+    architectures one after the other, never at the same time: they share the obj and output folders.
+
+    Setup is a small .NET Framework 4.8 program, which is part of every Windows 10 and 11 PC, so it starts
+    anywhere. It carries the keyboard published as a self-contained app (the PC needs no .NET install) together
+    with Uninstall.exe, zipped into the resource "payload.zip". createdump.exe is left out: a crash dump of the
+    keyboard could hold what was typed.
+
+    Signing. Windows lets the keyboard type into windows that run as administrator (UI access) only when its
+    manifest asks for it (the App project's property UiAccess=true), its program file lies under C:\Program Files,
+    and it is signed with a certificate that chains to a root the PC trusts. So every build makes a new certificate
+    with tools/ReleaseSigner, which signs OnScreenKeyboard.exe and Uninstall.exe with it and at once deletes the
+    private key, from the user's key store and from the disk. The key store does not let the key be exported, but
+    while the key exists any program of the build user could sign with it or copy its key file: build releases on
+    a PC you trust. Setup carries the public certificate (resource "certificate.cer") and adds exactly that one to
+    the PC's trusted roots while it installs; the next update and the removal take it away again. Signing needs
+    signtool.exe of the Windows SDK.
+
+    Properties:
+      UnsignedPayload=true   a test build: the keyboard is built without UI access, nothing is signed, setup
+                             carries no certificate, and the file name ends in "-unsigned".
+      PrebuiltApp=<folder>   copy that published keyboard instead of publishing src/OnScreenKeyboard.App (for
+                             installer tests); an Uninstall.exe in it is replaced by a new one. Only together with
+                             UnsignedPayload=true: a signed build signs only what it built itself.
+      SignToolPath=<file>    the signtool.exe to use (default: the newest one of the Windows SDK).
+      PayloadRuntime         win-x64 (default) or win-arm64.
+      PayloadBuildArguments  more arguments for the dotnet commands that build the payload (for example a
+                             package source folder for an offline build).
+  -->
+
+  <PropertyGroup>
+    <AssemblyName>OnScreenKeyboard-Setup</AssemblyName>
+    <AssemblyTitle>On-Screen Keyboard Setup</AssemblyTitle>
+    <Description>Installs the On-Screen Keyboard for everyone on this PC.</Description>
+    <PayloadRuntime Condition="'$(PayloadRuntime)' == ''">win-x64</PayloadRuntime>
+    <UnsignedPayload Condition="'$(UnsignedPayload)' != 'true'">false</UnsignedPayload>
+    <RepoRoot>$([System.IO.Path]::GetFullPath('$(MSBuildThisFileDirectory)..\..\'))</RepoRoot>
+    <InstallerOutputDir Condition="'$(InstallerOutputDir)' == ''">$(RepoRoot)artifacts\installer\</InstallerOutputDir>
+  </PropertyGroup>
+
+  <Import Project="..\Shared\Shared.props" />
+
+  <!--
+    Publishes the keyboard (or copies PrebuiltApp), builds Uninstall.exe next to it, signs both unless
+    UnsignedPayload, and embeds them, zipped, together with the certificate.
+  -->
+  <Target Name="BuildPayload" BeforeTargets="BeforeBuild">
+    <!-- First, before anything is deleted or built: a signed build signs only what it built itself. -->
+    <Error Condition="'$(PrebuiltApp)' != '' And '$(UnsignedPayload)' != 'true'" Text="PrebuiltApp is only for unsigned test builds: add -p:UnsignedPayload=true." />
+
+    <PropertyGroup>
+      <PayloadDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)payload'))</PayloadDir>
+      <PayloadAppDir>$(PayloadDir)\app</PayloadAppDir>
+      <PayloadZip>$(PayloadDir)\payload.zip</PayloadZip>
+      <PayloadCertificate>$(PayloadDir)\certificate.cer</PayloadCertificate>
+      <ReleaseSignerDir>$([System.IO.Path]::GetFullPath('$(IntermediateOutputPath)releasesigner'))</ReleaseSignerDir>
+      <_PayloadUiAccess>true</_PayloadUiAccess>
+      <_PayloadUiAccess Condition="'$(UnsignedPayload)' == 'true'">false</_PayloadUiAccess>
+      <_PrebuiltAppDir Condition="'$(PrebuiltApp)' != ''">$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PrebuiltApp)'))</_PrebuiltAppDir>
+      <!--
+        The nested builds run with the dotnet that runs this build (the .NET SDK puts its path into
+        DOTNET_HOST_PATH), not with whatever cmd finds under the name "dotnet": cmd looks in the project folder
+        before the PATH.
+      -->
+      <_DotnetHost Condition="'$(DOTNET_HOST_PATH)' != ''">&quot;$(DOTNET_HOST_PATH)&quot;</_DotnetHost>
+      <_DotnetHost Condition="'$(_DotnetHost)' == ''">dotnet</_DotnetHost>
+      <!-- A path in quotes must not end in a backslash: on a command line it would escape the closing quote. -->
+      <_PayloadArtifacts Condition="'$(UseArtifactsOutput)' == 'true'"> --artifacts-path &quot;$(ArtifactsPath.TrimEnd('\'))&quot;</_PayloadArtifacts>
+      <_PayloadCommon>-c Release --nologo$(_PayloadArtifacts) $(PayloadBuildArguments)</_PayloadCommon>
+      <_SignToolArgument Condition="'$(SignToolPath)' != ''"> --signtool &quot;$(SignToolPath.TrimEnd('\'))&quot;</_SignToolArgument>
+    </PropertyGroup>
+
+    <RemoveDir Directories="$(PayloadDir)" />
+
+    <!-- The keyboard: with UI access for the signed build, without it for the unsigned test build. -->
+    <Exec Condition="'$(PrebuiltApp)' == ''"
+          Command="$(_DotnetHost) publish &quot;$(RepoRoot)src\OnScreenKeyboard.App\OnScreenKeyboard.App.csproj&quot; -r $(PayloadRuntime) --self-contained true -p:PublishReadyToRun=true -p:UiAccess=$(_PayloadUiAccess) -o &quot;$(PayloadAppDir)&quot; $(_PayloadCommon)"
+          EnvironmentVariables="DOTNET_CLI_TELEMETRY_OPTOUT=1;DOTNET_NOLOGO=1" />
+    <Error Condition="'$(PrebuiltApp)' != '' And !Exists('$(_PrebuiltAppDir)OnScreenKeyboard.exe')" Text="PrebuiltApp: there is no OnScreenKeyboard.exe in $(_PrebuiltAppDir)." />
+    <ItemGroup Condition="'$(PrebuiltApp)' != ''">
+      <_PrebuiltAppFile Include="$(_PrebuiltAppDir)**\*" Exclude="$(_PrebuiltAppDir)Uninstall.exe;$(_PrebuiltAppDir)Uninstall.exe.config" />
+    </ItemGroup>
+    <Copy Condition="'$(PrebuiltApp)' != ''" SourceFiles="@(_PrebuiltAppFile)" DestinationFiles="@(_PrebuiltAppFile->'$(PayloadAppDir)\%(RecursiveDir)%(Filename)%(Extension)')" />
+
+    <!-- No crash dumps: a dump of the keyboard could hold what was typed. -->
+    <Delete Files="$(PayloadAppDir)\createdump.exe" />
+
+    <Exec Command="$(_DotnetHost) build &quot;$(MSBuildThisFileDirectory)..\Uninstall\Uninstall.csproj&quot; -o &quot;$(PayloadAppDir)&quot; -p:DebugType=none $(_PayloadCommon)"
+          EnvironmentVariables="DOTNET_CLI_TELEMETRY_OPTOUT=1;DOTNET_NOLOGO=1" />
+    <Error Condition="!Exists('$(PayloadAppDir)\OnScreenKeyboard.exe') Or !Exists('$(PayloadAppDir)\Uninstall.exe')" Text="The keyboard or the uninstaller is missing from $(PayloadAppDir)." />
+    <Error Condition="Exists('$(PayloadAppDir)\createdump.exe')" Text="createdump.exe must not be in the payload." />
+
+    <!-- Signing with a one-time certificate (see above). ReleaseSigner prints the certificate's thumbprint. -->
+    <Exec Condition="'$(UnsignedPayload)' != 'true'"
+          Command="$(_DotnetHost) build &quot;$(RepoRoot)tools\ReleaseSigner\ReleaseSigner.csproj&quot; -o &quot;$(ReleaseSignerDir)&quot; $(_PayloadCommon)"
+          EnvironmentVariables="DOTNET_CLI_TELEMETRY_OPTOUT=1;DOTNET_NOLOGO=1" />
+    <Exec Condition="'$(UnsignedPayload)' != 'true'"
+          Command="&quot;$(ReleaseSignerDir)\ReleaseSigner.exe&quot; sign --cert-out &quot;$(PayloadCertificate)&quot;$(_SignToolArgument) --description &quot;On-Screen Keyboard&quot; &quot;$(PayloadAppDir)\OnScreenKeyboard.exe&quot; &quot;$(PayloadAppDir)\Uninstall.exe&quot;"
+          StandardOutputImportance="high"
+          EnvironmentVariables="DOTNET_CLI_TELEMETRY_OPTOUT=1;DOTNET_NOLOGO=1" />
+    <Error Condition="'$(UnsignedPayload)' != 'true' And !Exists('$(PayloadCertificate)')" Text="ReleaseSigner wrote no certificate to $(PayloadCertificate)." />
+
+    <ZipDirectory SourceDirectory="$(PayloadAppDir)" DestinationFile="$(PayloadZip)" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(PayloadZip)" LogicalName="payload.zip" WithCulture="false" Type="Non-Resx" />
+      <EmbeddedResource Condition="'$(UnsignedPayload)' != 'true'" Include="$(PayloadCertificate)" LogicalName="certificate.cer" WithCulture="false" Type="Non-Resx" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="CopyInstaller" AfterTargets="Build">
+    <PropertyGroup>
+      <_InstallerSuffix Condition="'$(UnsignedPayload)' == 'true'">-unsigned</_InstallerSuffix>
+      <InstallerFile>$(InstallerOutputDir)OnScreenKeyboard-Setup-$(Version)-$(PayloadRuntime.Replace('win-', ''))$(_InstallerSuffix).exe</InstallerFile>
+    </PropertyGroup>
+    <Copy SourceFiles="$(TargetPath)" DestinationFiles="$(InstallerFile)" />
+    <Message Importance="high" Text="Installer: $(InstallerFile)" />
+  </Target>
+
+</Project>

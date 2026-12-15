@@ -1,0 +1,59 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    End-to-end test harness for the on-screen keyboard: starts the app in test mode, opens a target
+    window with a text box and presses keys of the keyboard with REAL injected touch (InjectTouchInput)
+    or with the mouse (SendInput), then checks what arrives in the text box and that the target window
+    stays the foreground window. Its installed checks test the installed, signed keyboard instead
+    (admin: elevated, types into an elevated console; uipi: not elevated, must not get through).
+
+    Console application. WinForms is used only for the target window; WPF is referenced only for the
+    UI Automation client (System.Windows.Automation), which finds the keys of the installed keyboard.
+    No NuGet packages.
+    A run injects input into the live desktop: start it only when nobody else is using the PC.
+    The self-check option and every dry run inject nothing; the self-check opens no window.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>TouchTest</RootNamespace>
+    <AssemblyName>TouchTest</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsPackable>false</IsPackable>
+    <!--
+      The admin check runs this program elevated: DOTNET_STARTUP_HOOKS, which any program of the user can set in the
+      user's environment, must not load code into it (writes System.StartupHookProvider.IsSupported=false into
+      TouchTest.runtimeconfig.json).
+    -->
+    <StartupHookSupport>false</StartupHookSupport>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- UseWPF removes System.IO from the implicit usings; the harness uses it everywhere. -->
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <!--
+    The TouchTest.exe of a framework-dependent dotnet publish loads the .NET host (hostfxr.dll) only from the folder
+    the .NET installer registered in HKLM (C:\Program Files\dotnet), never from DOTNET_ROOT, DOTNET_ROOT_X64 and the
+    like, which any program of the user can set. The SDK applies this to dotnet publish only: the TouchTest.exe of
+    dotnet build still uses those variables. A self-contained TouchTest loads its own host from its own folder and must
+    not get this setting: it would then look for its host in C:\Program Files\dotnet and not start. So it is set in a
+    target, where SelfContained has its final value however it was given (also -p:PublishSelfContained=true or a
+    publish profile), right before the SDK target that reads it. A real elevated admin run stops unless TouchTest is
+    the self-contained publish; this setting still keeps DOTNET_ROOT out of a framework-dependent publish that someone
+    starts elevated.
+  -->
+  <Target Name="UseInstalledDotNetForFrameworkDependentPublish"
+          BeforeTargets="_GetAppHostCreationConfiguration"
+          Condition="'$(SelfContained)' != 'true'">
+    <PropertyGroup>
+      <AppHostDotNetSearch>Global</AppHostDotNetSearch>
+    </PropertyGroup>
+  </Target>
+
+</Project>

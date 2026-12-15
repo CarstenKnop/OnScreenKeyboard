@@ -1,0 +1,186 @@
+# Fragment for build.py. Format: emoji | name | keywords [| tone]
+@id animals
+@icon 🐶
+@en Animals & nature
+@da Dyr og natur
+
+# --- animal faces ---
+🐶 | dog face | puppy, pet, hund, hvalp
+🐱 | cat face | kitten, pet, kat, killing, mis
+🐭 | mouse face | rodent, squeak, mus, gnaver
+🐹 | hamster | pet, rodent, kæledyr, gnaver
+🐰 | rabbit face | bunny, easter, kanin, påskehare
+🦊 | fox | sly, cunning, ræv, snu
+🐻 | bear | teddy, grizzly, bjørn, bamse
+🐼 | panda | bamboo, china, pandabjørn, bambus
+🐻‍❄️ | polar bear | arctic, white, isbjørn, arktis
+🐨 | koala | australia, marsupial, koalabjørn, australien
+🐯 | tiger face | cat, stripes, striber, kattedyr
+🦁 | lion | king, mane, løve, konge
+🐮 | cow face | moo, cattle, ko, kvæg
+🐷 | pig face | oink, pork, gris, svin
+🐽 | pig nose | snout, oink, tryne, gris
+🐸 | frog | toad, ribbit, frø, tudse
+🐵 | monkey face | ape, primate, abe, abehoved
+
+# --- apes and monkeys ---
+🐒 | monkey | ape, banana, abe, abekat
+🦍 | gorilla | ape, kingkong, abe, menneskeabe
+🦧 | orangutan | ape, borneo, abe, menneskeabe
+
+# --- birds ---
+🐔 | chicken | hen, poultry, høne, kylling
+🐓 | rooster | cock, crow, hane, kykliky
+🐧 | penguin | antarctic, bird, pingvin, fugl
+🐦 | bird | tweet, fly, fugl, pip
+🐦‍⬛ | black bird | crow, raven, krage, ravn, solsort
+🐤 | baby chick | chicken, easter, kylling, påske
+🐣 | hatching chick | egg, born, kylling, æg, udklækket
+🐥 | front-facing baby chick | chicken, yellow, kylling, gul
+🦆 | duck | quack, mallard, and, rap
+🪿 | goose | honk, bird, gås, fugl
+🦢 | swan | bird, elegant, svane, fugl
+🦅 | eagle | bird, prey, ørn, rovfugl
+🦉 | owl | wise, night, ugle, klog
+🦇 | bat | vampire, night, flagermus, nat
+🦜 | parrot | bird, talk, papegøje, fugl
+🦚 | peacock | bird, proud, påfugl, fjer
+🦩 | flamingo | pink, tropical, lyserød, fugl
+🦃 | turkey | thanksgiving, bird, kalkun, fugl
+🦤 | dodo | extinct, mauritius, uddød, dronte
+🕊️ | dove | peace, bird, due, fred
+🐦‍🔥 | phoenix | firebird, rebirth, føniks, genfødsel
+🪶 | feather | plume, light, fjer, let
+🪽 | wing | fly, angel, vinge, flyve
+
+# --- wild animals, horse and unicorn ---
+🐺 | wolf | howl, wild, ulv, hyle
+🐗 | boar | wild, pig, vildsvin, orne
+🐴 | horse face | pony, stable, hest, hestehoved
+🦄 | unicorn | magic, fantasy, enhjørning, magisk
+
+# --- insects and small creatures ---
+🐝 | honeybee | bee, buzz, bi, honning, honningbi
+🪱 | worm | earthworm, bait, orm, regnorm
+🐛 | bug | caterpillar, insect, larve, insekt
+🦋 | butterfly | insect, pretty, sommerfugl, insekt
+🐌 | snail | slow, shell, snegl, langsom
+🐞 | lady beetle | ladybug, insect, mariehøne, insekt
+🐜 | ant | insect, colony, myre, insekt
+🪰 | fly | insect, pest, flue, insekt
+🪲 | beetle | insect, bug, bille, insekt
+🪳 | cockroach | pest, insect, kakerlak, skadedyr
+🦟 | mosquito | bite, malaria, myg, stik
+🦗 | cricket | grasshopper, chirp, fårekylling, græshoppe
+🕷️ | spider | arachnid, creepy, edderkop, kryb
+🕸️ | spider web | cobweb, halloween, spindelvæv, edderkoppespind
+🦂 | scorpion | sting, zodiac, skorpion, stik
+🦠 | microbe | germ, virus, bakterie, corona
+
+# --- reptiles ---
+🐢 | turtle | tortoise, slow, skildpadde, langsom
+🐍 | snake | serpent, hiss, slange, hugorm
+🦎 | lizard | reptile, gecko, firben, øgle
+🦖 | t-rex | dinosaur, tyrannosaurus, dino, øgle
+🦕 | sauropod | dinosaur, brontosaurus, dino, langhals
+🐊 | crocodile | alligator, reptile, krokodille, krybdyr
+
+# --- sea animals ---
+🐙 | octopus | tentacles, sea, blæksprutte, ottearmet
+🦑 | squid | calamari, tentacles, blæksprutte, tiarmet
+🪼 | jellyfish | sting, sea, vandmand, gople
+🦐 | shrimp | prawn, seafood, reje, skaldyr
+🦞 | lobster | seafood, claws, hummer, skaldyr
+🦀 | crab | seafood, claws, krabbe, skaldyr
+🐡 | blowfish | pufferfish, fugu, pindsvinefisk, kuglefisk
+🐠 | tropical fish | aquarium, nemo, akvarium, fisk
+🐟 | fish | sea, swim, fisk, hav
+🐬 | dolphin | flipper, sea, delfin, hav
+🐳 | spouting whale | sea, blow, hval, hav
+🐋 | whale | sea, ocean, hval, hav
+🦈 | shark | jaws, predator, haj, hav
+🦭 | seal | sea, pup, sæl, hav
+
+# --- large land animals ---
+🐅 | tiger | cat, stripes, kattedyr, striber
+🐆 | leopard | cat, spots, jaguar, pletter
+🦓 | zebra | stripes, africa, striber, afrika
+🦣 | mammoth | extinct, woolly, mammut, uddød
+🐘 | elephant | trunk, africa, elefant, snabel
+🦛 | hippopotamus | hippo, river, flodhest, afrika
+🦏 | rhinoceros | rhino, horn, næsehorn, afrika
+🐪 | camel | dromedary, desert, kamel, dromedar
+🐫 | two-hump camel | bactrian, desert, kamel, ørken
+🦒 | giraffe | tall, neck, giraf, afrika
+🦘 | kangaroo | australia, jump, kænguru, australien
+🦬 | bison | buffalo, ox, bisonokse, bøffel
+🐃 | water buffalo | ox, cattle, vandbøffel, bøffel
+🐂 | ox | bull, cattle, okse, tyr
+🐄 | cow | cattle, milk, ko, mælk
+🫏 | donkey | mule, ass, æsel, muldyr
+🐎 | horse | racing, gallop, hest, galop
+🐖 | pig | pork, farm, gris, svin
+🐏 | ram | sheep, horns, vædder, får
+🐑 | ewe | sheep, lamb, får, lam
+🦙 | llama | alpaca, wool, lama, alpaka
+🐐 | goat | farm, kid, ged, buk
+🦌 | deer | stag, reindeer, hjort, rådyr, rensdyr
+🫎 | moose | elk, antlers, elg, gevir
+
+# --- pets and small mammals ---
+🐕 | dog | pet, puppy, hund, kæledyr
+🐩 | poodle | dog, fancy, puddel, hund
+🦮 | guide dog | blind, accessibility, førerhund, servicehund
+🐕‍🦺 | service dog | assistance, accessibility, servicehund, hjælpehund
+🐈 | cat | pet, kitten, kat, kæledyr
+🐈‍⬛ | black cat | halloween, unlucky, sort, kat
+🐇 | rabbit | bunny, pet, kanin, hare
+🦝 | raccoon | bandit, mask, vaskebjørn, tyv
+🦨 | skunk | smell, stink, stinkdyr, lugt
+🦡 | badger | honey, burrow, grævling, dyr
+🦫 | beaver | dam, rodent, bæver, gnaver
+🦦 | otter | river, playful, odder, flod
+🦥 | sloth | slow, lazy, dovendyr, doven
+🐁 | mouse | rodent, small, mus, gnaver
+🐀 | rat | rodent, pest, rotte, gnaver
+🐿️ | chipmunk | squirrel, nuts, egern, jordegern
+🦔 | hedgehog | spiky, cute, pindsvin, pigge
+🐾 | paw prints | pet, tracks, poter, poteaftryk
+🐉 | dragon | fantasy, fire, drage, eventyr
+🐲 | dragon face | fantasy, chinese, drage, dragehoved
+
+# --- plants ---
+🌵 | cactus | desert, plant, kaktus, ørken
+🌲 | evergreen tree | pine, forest, grantræ, nåletræ
+🌳 | deciduous tree | forest, oak, løvtræ, skov, træ
+🌴 | palm tree | tropical, beach, palme, strand
+🪾 | leafless tree | bare, winter, dead, bladløst, vinter
+🪵 | wood | log, timber, brænde, træstamme
+🌱 | seedling | sprout, grow, spire, kimplante
+🌿 | herb | leaf, plant, urt, krydderurt
+☘️ | shamrock | clover, irish, kløver, irland
+🍀 | four leaf clover | luck, lucky, firkløver, held
+🪴 | potted plant | houseplant, grow, potteplante, stueplante
+🍃 | leaf fluttering in wind | breeze, green, blade, blæst
+🍂 | fallen leaf | autumn, fall, efterår, blade
+🍁 | maple leaf | autumn, canada, ahornblad, efterår
+🪹 | empty nest | bird, home, fuglerede, tom
+🪺 | nest with eggs | bird, spring, fuglerede, æg
+🍄 | mushroom | fungus, toadstool, svamp, fluesvamp
+🍄‍🟫 | brown mushroom | fungus, edible, champignon, spisesvamp
+🐚 | spiral shell | seashell, beach, konkylie, muslingeskal
+🪸 | coral | reef, sea, koral, rev
+🪨 | rock | stone, boulder, sten, klippe
+🌾 | sheaf of rice | grain, wheat, korn, neg, aks
+
+# --- flowers ---
+💐 | bouquet | flowers, gift, buket, blomster
+🌷 | tulip | flower, spring, tulipan, forår
+🌹 | rose | flower, romance, blomst, romantik
+🥀 | wilted flower | dead, sad, vissen, blomst
+🪻 | hyacinth | flower, purple, hyacint, blomst
+🪷 | lotus | flower, zen, lotusblomst, åkande
+🌺 | hibiscus | flower, tropical, hawaiiblomst, blomst
+🌸 | cherry blossom | flower, sakura, kirsebærblomst, forår
+🌼 | blossom | flower, daisy, blomst, marguerit
+🌻 | sunflower | flower, summer, solsikke, sommer

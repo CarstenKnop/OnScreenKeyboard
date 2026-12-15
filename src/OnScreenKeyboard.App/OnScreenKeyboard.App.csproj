@@ -1,0 +1,51 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>OnScreenKeyboard</AssemblyName>
+    <RootNamespace>OnScreenKeyboard.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!--
+      UiAccess=true (set only by installer/Setup for the signed per-machine copy): the manifest asks for UI access,
+      so the keyboard can also type into windows that run as administrator, and the constant UIACCESS drops the
+      test and diagnostic options. Never debug with it: Windows starts that copy only when it is signed by a
+      trusted certificate, lies under C:\Program Files and is started through the shell.
+    -->
+    <ApplicationManifest Condition="'$(UiAccess)' == 'true'">app.uiaccess.manifest</ApplicationManifest>
+    <DefineConstants Condition="'$(UiAccess)' == 'true'">$(DefineConstants);UIACCESS</DefineConstants>
+    <!--
+      No start-up hooks (DOTNET_STARTUP_HOOKS): any program could otherwise make the keyboard run its code
+      before Main, with the keyboard's rights. Ends up in the runtime configuration as
+      System.StartupHookProvider.IsSupported = false.
+    -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <StartupObject>OnScreenKeyboard.App.Program</StartupObject>
+    <!-- Drawn by tools/IconGen; the same picture as the tray icon. -->
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <Product>On-Screen Keyboard</Product>
+    <Description>Driver-free on-screen keyboard and mouse pad for Windows touch screens.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Lower-latency, better multi-touch input than the default WPF touch stack. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\OnScreenKeyboard.Core\OnScreenKeyboard.Core.csproj" />
+    <ProjectReference Include="..\OnScreenKeyboard.Prediction\OnScreenKeyboard.Prediction.csproj" />
+    <ProjectReference Include="..\OnScreenKeyboard.Touchpad\OnScreenKeyboard.Touchpad.csproj" />
+    <ProjectReference Include="..\OnScreenKeyboard.EmojiRendering\OnScreenKeyboard.EmojiRendering.csproj" />
+    <ProjectReference Include="..\OnScreenKeyboard.Docking\OnScreenKeyboard.Docking.csproj" />
+    <ProjectReference Include="..\OnScreenKeyboard.FocusTracking\OnScreenKeyboard.FocusTracking.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Layouts\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Assets\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="Dictionaries\*.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

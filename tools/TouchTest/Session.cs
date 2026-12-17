@@ -57,6 +57,15 @@ internal sealed class Session(
     /// <summary>How often the foreground window was checked after or during a tap (always the target, or the run was aborted).</summary>
     public int ForegroundChecks { get; private set; }
 
+    /// <summary>
+    /// While true, a window of the app that takes the focus on purpose (its text editor, never the keyboard itself) may be
+    /// in the foreground instead of the target window, and its controls may be pressed.
+    /// </summary>
+    public bool EditorMayHaveFocus { get; set; }
+
+    /// <summary>The app's text editor once a test opened it: it is meant to take the focus.</summary>
+    public nint EditorWindow { get; set; }
+
     /// <summary>The app's current state.</summary>
     public KeyboardState State() => app.Read();
 
@@ -141,7 +150,7 @@ internal sealed class Session(
     {
         nint current = GetForegroundWindow();
         ForegroundChecks++;
-        if (current == target.Handle)
+        if (current == target.Handle || IsEditor(current))
         {
             return;
         }
@@ -370,6 +379,10 @@ internal sealed class Session(
         }
     }
 
+    /// <summary>True for the app's text editor, while the test allows it: a window of the app other than the keyboard (0 while the focus moves between the two).</summary>
+    private bool IsEditor(nint window) =>
+        EditorMayHaveFocus && (window == 0 || (ProcessOf(window) == (uint)app.ProcessId && window != State().Hwnd));
+
     private void Guard(int x, int y, KeyboardState state, string action)
     {
         clock.ThrowIfStopped();
@@ -385,6 +398,13 @@ internal sealed class Session(
     private string? FindSafetyProblem(int x, int y, KeyboardState state)
     {
         string point = Display.Point(x, y);
+        nint front = GetForegroundWindow();
+        if (EditorMayHaveFocus && !state.Window.Contains(x, y) && IsEditor(front) && WindowRectOf(front) is { } editor && editor.Contains(x, y))
+        {
+            nint under = WindowAt(x, y);
+            return ProcessOf(under) == (uint)app.ProcessId ? null : $"the point {point} in the text editor is covered by {Display.Window(under)}";
+        }
+
         if (!state.Window.Contains(x, y))
         {
             return $"the point {point} is outside the keyboard window {state.Window} that the app reports";
@@ -415,7 +435,7 @@ internal sealed class Session(
         }
 
         nint current = GetForegroundWindow();
-        if (current != target.Handle)
+        if (current != target.Handle && !IsEditor(current))
         {
             return string.Create(
                 CultureInfo.InvariantCulture,

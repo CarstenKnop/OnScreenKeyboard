@@ -22,6 +22,9 @@ internal static class Ui
     public const string GlyphResize = "";
     public const string GlyphKeyboard = "";
 
+    public const string GlyphEdit = "\uE70F";
+    public const string GlyphDictionary = "\uE82D";
+
     public static FontFamily IconFont => (FontFamily)Application.Current.FindResource("IconFont");
 
     public static FontFamily TextFont => (FontFamily)Application.Current.FindResource("UiFont");

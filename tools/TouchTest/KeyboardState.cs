@@ -59,6 +59,27 @@ internal sealed class KeyboardState
     /// <summary>"badge" (not part of the contract): the warning the keyboard shows, or "" when there is none or the file has no such member.</summary>
     public string Badge { get; init; } = "";
 
+    /// <summary>The id of the layout whose dictionary suggests words, and whether it has been loaded.</summary>
+    public string Dictionary { get; init; } = "";
+
+    /// <inheritdoc cref="Dictionary"/>
+    public bool DictionaryLoaded { get; init; }
+
+    /// <summary>The text editor: whether it is on screen, whether it has the keys, and its text.</summary>
+    public bool EditorVisible { get; init; }
+
+    /// <inheritdoc cref="EditorVisible"/>
+    public bool EditorActive { get; init; }
+
+    /// <inheritdoc cref="EditorVisible"/>
+    public string EditorText { get; init; } = "";
+
+    /// <summary>The window the editor would send its text to.</summary>
+    public nint EditorTarget { get; init; }
+
+    /// <summary>How many touches on keys the heatmap has counted.</summary>
+    public long HeatmapTouches { get; init; }
+
     /// <summary>"scroll": the vertical scroll offset (DIP) of the emoji and settings pages that exist, by page name.</summary>
     public IReadOnlyDictionary<string, double> ScrollOffsets { get; init; } = new Dictionary<string, double>();
 
@@ -182,6 +203,15 @@ internal sealed class KeyboardState
                     ? count
                     : null,
                 Badge = OptionalText(root, "badge"),
+                Dictionary = OptionalText(root, "dictionary"),
+                DictionaryLoaded = IsTrue(root, "dictionaryLoaded"),
+                EditorVisible = root.TryGetProperty("editor", out JsonElement editor) && IsTrue(editor, "visible"),
+                EditorActive = root.TryGetProperty("editor", out editor) && IsTrue(editor, "active"),
+                EditorText = root.TryGetProperty("editor", out editor) && editor.ValueKind == JsonValueKind.Object ? OptionalText(editor, "text") : "",
+                EditorTarget = root.TryGetProperty("editor", out editor) && editor.ValueKind == JsonValueKind.Object ? (nint)Number(editor, "target", "editor") : 0,
+                HeatmapTouches = root.TryGetProperty("heatmapTouches", out JsonElement touches) && touches.ValueKind == JsonValueKind.Number && touches.TryGetInt64(out long recorded)
+                    ? recorded
+                    : 0,
                 ScrollOffsets = scroll,
             };
         }
@@ -201,6 +231,9 @@ internal sealed class KeyboardState
 
     private static IEnumerable<JsonProperty> Members(JsonElement parent, string name) =>
         parent.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.Object ? value.EnumerateObject() : [];
+
+    private static bool IsTrue(JsonElement parent, string name) =>
+        parent.ValueKind == JsonValueKind.Object && parent.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.True;
 
     private static string OptionalText(JsonElement parent, string name) =>
         parent.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";

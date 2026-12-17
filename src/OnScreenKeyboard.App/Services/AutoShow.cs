@@ -26,8 +26,8 @@ internal sealed class AutoShow : IDisposable
 
         _watcher.IgnoreWindow(window.Handle);
         ApplySettings();
-        _watcher.TextFieldTouched += info => Post(() => _window.OnTextFieldTouched(info.IsPassword, ToRect(info.Bounds), info.WindowHandle, info.TouchTimestamp));
-        _watcher.TextFocusGained += info => Post(() => _window.OnTextFocusGained(info.IsPassword, info.FocusTimestamp));
+        _watcher.TextFieldTouched += info => Post(() => _window.OnTextFieldTouched(info.IsPassword, info.IsTerminal, ToRect(info.Bounds), info.WindowHandle, info.TouchTimestamp));
+        _watcher.TextFocusGained += info => Post(() => _window.OnTextFocusGained(info.IsPassword, info.IsTerminal, info.FocusTimestamp));
 
         // Only while a tap must hit the field: a touch that only brought a window forward opens nothing, but
         // an open keyboard still follows its field (to its monitor, pushing its window up, in front), as it

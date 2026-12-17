@@ -70,6 +70,10 @@ internal static class TestCatalog
         new("sections", "toggle:numpad, toggle:nav and toggle:function change and restore the keys; Numpad7 types 7", false, true, Tests.Sections),
         new("emoji", "toggle:emoji, tap emoji:0: the text box contains that emoji; toggle back", false, true, Tests.Emoji),
         new("suggest", "type h e l: suggestions appear; suggestion:0 replaces the word, plus one space", false, true, Tests.Suggest),
+        new("dictionary", "the dictionary buttons change the language of the suggestions and leave the keys alone", false, true, Tests.Dictionary),
+        new("editor", "toggle:editor, type with correction, Backspace takes it back, a suggestion, a second line, Send: the text box has it all and the focus", false, true, Tests.Editor),
+        new("gaps", "a touch between two blocks of keys types the nearest key; the heatmap counts the touches", false, true, Tests.Gaps),
+        new("records", "a new word typed twice and the touch counts are still there after the app was closed and started again", false, true, Tests.Records),
         new("touchpad", "the mouse pad moves the cursor without jumping into the pad; one tap is one injected click", true, false, Tests.Touchpad),
         new("panels", "finger drags that start on a button scroll the emoji and settings pages and click nothing; a tap on an emoji types it once and does not scroll", true, false, Tests.Panels),
         new("secondfinger", "finger 0 rests on ShiftLeft while finger 1 taps toggle:numpad: one click; on the emoji page finger 0 rests on an emoji while finger 1 taps another: each typed once", true, false, Tests.SecondFinger),
@@ -372,10 +376,16 @@ internal static class Tests
                     return;
                 }
 
+                // Several times: an emoji is two UTF-16 units, and a lost half shows only now and then.
+                const int Taps = 12;
                 h.ResetText();
-                h.Tap("emoji:0");
-                string text = h.WaitForText(s => s.Contains(emoji, StringComparison.Ordinal));
-                t.Check("text box after tapping emoji:0", text.Contains(emoji, StringComparison.Ordinal), "contains " + Display.Quote(emoji), Display.Quote(text));
+                for (int tap = 0; tap < Taps; tap++)
+                {
+                    h.Tap("emoji:0");
+                }
+
+                string expected = string.Concat(Enumerable.Repeat(emoji, Taps));
+                t.Expect($"text box after tapping emoji:0 {Taps} times", expected, h.WaitForText(expected));
 
                 if (!wasVisible)
                 {
@@ -421,6 +431,157 @@ internal static class Tests
         h.Tap("suggestion:0");
         string expected = word + " ";
         t.Expect("text after tapping suggestion:0", expected, h.WaitForText(expected, 2000));
+    }
+
+    /// <summary>dictionary: English words on Danish keys, and back.</summary>
+    public static void Dictionary(Session h, TestContext t)
+    {
+        Session.RunAndRestore(
+            () =>
+            {
+                h.Tap("dictionary:en-GB");
+                bool loaded = h.WaitForState(s => s.Dictionary == "en-GB" && s.DictionaryLoaded, 5000, out KeyboardState state);
+                t.Check("dictionary after tapping dictionary:en-GB", loaded && state.Layout == Danish, "en-GB, keys da-DK", $"{state.Dictionary}, keys {state.Layout}");
+                h.ResetText();
+                h.Tap("Space");
+                h.TapAll("KeyT", "KeyH", "KeyO", "KeyU", "KeyG");
+                bool offered = h.WaitForState(s => s.Suggestions.Contains("though"), 2000, out state);
+                t.Check("suggestions after t h o u g", offered, "though among them", string.Join(", ", state.Suggestions));
+            },
+            () =>
+            {
+                h.Tap("dictionary:da-DK");
+                bool back = h.WaitForState(s => s.Dictionary == Danish && s.DictionaryLoaded, 5000, out KeyboardState state);
+                t.Check("dictionary after tapping dictionary:da-DK", back, Danish, state.Dictionary);
+            });
+    }
+
+    /// <summary>editor: a text written in the text editor arrives in the target window, corrected.</summary>
+    public static void Editor(Session h, TestContext t)
+    {
+        h.ResetText();
+        h.EditorMayHaveFocus = true;
+        TestContext.Info("the text editor takes the focus on purpose; the keyboard itself must not");
+        Session.RunAndRestore(
+            () =>
+            {
+                h.Tap("toggle:editor");
+                bool open = h.WaitForState(s => s.EditorActive, 3000, out KeyboardState state);
+                t.Check("the text editor after tapping toggle:editor", open, "on screen with the focus", $"visible {state.EditorVisible}, active {state.EditorActive}");
+                if (!open)
+                {
+                    return;
+                }
+
+                h.EditorWindow = GetForegroundWindow();
+                t.Check("the text editor is a window of its own", h.EditorWindow != state.Hwnd, "not the keyboard", h.EditorWindow != state.Hwnd ? "not the keyboard" : "the keyboard");
+                h.Sleep(300);
+                h.TapAll("KeyF", "KeyR", "KeyO", "KeyD", "KeyI", "Space");
+                Text("a capital and a correction after f r o d i Space", "Fordi ");
+                h.Tap("Backspace");
+                Text("Backspace right after it takes the correction back", "Frodi ");
+                h.TapAll("KeyH", "KeyE", "KeyL");
+                bool offered = h.WaitForState(s => s.Suggestions.Count > 0 && s.EditorText == "Frodi hel" && !string.IsNullOrEmpty(s.ControlText("suggestion:0")), 2000, out state);
+                t.Check("suggestions for the word in the editor", offered, "at least one", string.Join(", ", state.Suggestions));
+                string word = state.ControlText("suggestion:0") ?? "hel";
+                h.Tap("suggestion:0");
+                Text("the suggestion replaces the word", $"Frodi {word} ");
+                h.Tap("Period");
+                Text("a full stop takes the place of the space after a suggestion", $"Frodi {word}.");
+                h.TapAll("Enter", "KeyO", "KeyK");
+                Text("a second line", $"Frodi {word}.\r\nOk");
+                t.Expect("the target window's text while the editor is open", "", h.ReadText());
+
+                nint sendTo = h.State().EditorTarget;
+                t.Check("the window the editor sends to", sendTo == h.Target.Handle, "the target window", sendTo == h.Target.Handle ? "the target window" : Display.Window(sendTo));
+                if (sendTo != h.Target.Handle)
+                {
+                    // Never type into a window that is not the harness's own.
+                    return;
+                }
+
+                h.Tap("editor:send");
+                string expected = $"Frodi {word}.\r\nOk";
+                t.Expect("the target window's text after Send", expected, h.WaitForText(expected, 4000));
+                bool closed = h.WaitForState(s => !s.EditorVisible && s.EditorText.Length == 0, 2000, out state);
+                t.Check("the text editor after Send", closed, "closed and empty", $"visible {state.EditorVisible}, text {Display.Quote(state.EditorText)}");
+                h.EditorMayHaveFocus = false;
+                h.RequireForeground("after the text was sent");
+                h.Tap("KeyX");
+                t.Expect("a key typed after Send goes to the target window", expected + "x", h.WaitForText(expected + "x"));
+            },
+            () =>
+            {
+                h.EditorMayHaveFocus = true;
+                if (h.State().EditorVisible)
+                {
+                    h.Tap("editor:close");
+                    _ = h.WaitForState(s => !s.EditorVisible, 2000, out _);
+                    h.Sleep(300);
+                }
+
+                h.EditorMayHaveFocus = false;
+            });
+
+        void Text(string label, string expected)
+        {
+            _ = h.WaitForState(s => s.EditorText == expected, 2000, out KeyboardState state);
+            t.Expect(label, expected, state.EditorText);
+        }
+    }
+
+    /// <summary>gaps: a touch beside the keys, such as just above the number row, is not lost.</summary>
+    public static void Gaps(Session h, TestContext t)
+    {
+        h.ResetText();
+        KeyboardState state = h.State();
+        if (state.Find("Digit5") is not { } digit)
+        {
+            t.Fail("Digit5", "it is not on the keyboard");
+            return;
+        }
+
+        // Between the function keys and the number row: no key's own place.
+        int y = digit.Y - Math.Max(2, digit.H / 20);
+        long before = state.HeatmapTouches;
+        h.PressAt(digit.CenterX, y, 0, "just above Digit5", state);
+        h.Sleep(Session.TapHoldMs);
+        h.Lift(0);
+        t.Expect("typed text after a touch just above Digit5", "5", h.WaitForText("5"));
+        h.Tap("KeyA");
+        bool counted = h.WaitForState(s => s.HeatmapTouches == before + 2, 1500, out state);
+        t.Check("touches counted by the heatmap", counted, Number((int)before + 2), Number((int)state.HeatmapTouches));
+    }
+
+    /// <summary>records: learned words and the heatmap survive a restart.</summary>
+    public static void Records(Session h, TestContext t)
+    {
+        string[] word = ["KeyZ", "KeyO", "KeyR", "KeyB", "KeyU", "KeyD"];
+        h.ResetText();
+        h.Tap("Space");
+        h.TapAll("KeyZ", "KeyO", "KeyR", "KeyB");
+        _ = h.WaitForText(" zorb");
+        h.Sleep(300);
+        t.Check("suggestions after z o r b before the word was used", !h.State().Suggestions.Contains("zorbud"), "without zorbud", string.Join(", ", h.State().Suggestions));
+        h.TapAll("KeyU", "KeyD", "Space");
+        h.TapAll(word);
+        h.Tap("Space");
+        _ = h.WaitForText(" zorbud zorbud ");
+        long touches = h.State().HeatmapTouches;
+
+        h.App.CloseForRestart();
+        h.App.Restart();
+        _ = h.App.WaitForFirstState(h.Clock);
+        bool ready = h.WaitForState(s => s.Dictionary == Danish && s.DictionaryLoaded && s.TargetKlid.Length > 0, 8000, out KeyboardState state);
+        t.Check("the restarted app", ready, "its Danish dictionary loaded", $"{state.Dictionary}, loaded {state.DictionaryLoaded}");
+        t.Check("touches counted by the heatmap after the restart", state.HeatmapTouches == touches, Number((int)touches), Number((int)state.HeatmapTouches));
+        h.Sleep(300);
+
+        h.ResetText();
+        h.Tap("Space");
+        h.TapAll("KeyZ", "KeyO", "KeyR", "KeyB");
+        bool offered = h.WaitForState(s => s.Suggestions.Contains("zorbud"), 2000, out state);
+        t.Check("suggestions after z o r b in the restarted app", offered, "zorbud among them", string.Join(", ", state.Suggestions));
     }
 
     /// <summary>touchpad: a drag moves the cursor (no jump to the finger) and a tap is exactly one injected click.</summary>
@@ -704,12 +865,13 @@ internal static class Tests
                 // Momentum: wait until the page has come to rest (two equal readings in a row, at most 4 s).
                 KeyboardState after = h.State();
                 double? previous = after.Scroll(page);
+                // A page just opened for the first time is still being drawn and follows late: give it 2 s to start.
                 for (int waited = 0; waited < 4000; waited += 150)
                 {
                     h.Sleep(150);
                     after = h.State();
                     double? reading = after.Scroll(page);
-                    if (reading is { } r && previous is { } p && Math.Abs(r - p) < 0.05)
+                    if ((waited > 2000 || reading > startOffset) && reading is { } r && previous is { } p && Math.Abs(r - p) < 0.05)
                     {
                         break;
                     }

@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Threading;
 using OnScreenKeyboard.App.Native;
 using OnScreenKeyboard.App.Services;
+using OnScreenKeyboard.App.Views;
 using OnScreenKeyboard.Core.Engine;
 using OnScreenKeyboard.Core.Layout;
 using OnScreenKeyboard.Prediction;
@@ -56,6 +57,8 @@ internal sealed partial class MainWindow
     private bool _textFocused;
     private int _autoHideWaits;
     private int _dictionaryVersion;
+    private string? _dictionaryId;
+    private LoadedDictionary? _dictionary;
 
     private nint _targetWindow;
 
@@ -77,11 +80,11 @@ internal sealed partial class MainWindow
     /// <paramref name="window"/> is the window that contains the field, 0 when unknown;
     /// <paramref name="touchTimestamp"/> is when the finger went down (a Stopwatch timestamp), null when unknown.
     /// </summary>
-    public void OnTextFieldTouched(bool isPassword, Int32Rect? field, nint window = 0, long? touchTimestamp = null)
+    public void OnTextFieldTouched(bool isPassword, bool isTerminal, Int32Rect? field, nint window = 0, long? touchTimestamp = null)
     {
         _textFocused = true;
         _autoHideTimer.Stop();
-        _tracker.Private = isPassword;
+        SetFieldKind(isPassword, isTerminal);
 
         // The tap may have put the caret anywhere, also in the same field: start the word afresh.
         _tracker.OnCaretMoved(touchTimestamp);
@@ -91,6 +94,10 @@ internal sealed partial class MainWindow
         if (_shown || _settings.AutoShow || _options.AutoShow)
         {
             ShowKeyboard(automatic: true, field, window);
+            if (_settings.EditorAutoOpen && !isPassword && !isTerminal)
+            {
+                OpenEditorSoon();
+            }
         }
     }
 
@@ -137,11 +144,11 @@ internal sealed partial class MainWindow
     /// Keyboard focus entered a text field, by touch or otherwise. <paramref name="focusTimestamp"/>
     /// is when the watcher saw it (a Stopwatch timestamp), null when unknown.
     /// </summary>
-    public void OnTextFocusGained(bool isPassword, long? focusTimestamp = null)
+    public void OnTextFocusGained(bool isPassword, bool isTerminal, long? focusTimestamp = null)
     {
         _textFocused = true;
         _autoHideTimer.Stop();
-        _tracker.Private = isPassword;
+        SetFieldKind(isPassword, isTerminal);
 
         // Keys typed after the focus moved went to the new field already: their word gets no suggestions.
         _tracker.OnFocusMoved(focusTimestamp);
@@ -156,8 +163,14 @@ internal sealed partial class MainWindow
     /// <summary>Keyboard focus left text fields: a keyboard that opened by itself closes again shortly.</summary>
     public void OnTextFocusLost()
     {
+        if (EditorInUse)
+        {
+            // The focus went to the text editor, and comes back when its text is sent.
+            return;
+        }
+
         _textFocused = false;
-        _tracker.Private = false;
+        SetFieldKind(isPassword: false, isTerminal: false);
         if (_shown && _autoShown && _settings.AutoHide)
         {
             _autoHideWaits = 0;
@@ -166,7 +179,7 @@ internal sealed partial class MainWindow
         }
     }
 
-    /// <summary>Opens the panels asked for on the command line (--show emoji or --show settings).</summary>
+    /// <summary>Opens the panels asked for on the command line (--show emoji, settings, editor or heatmap).</summary>
     public void ApplyStartupPanels()
     {
         if (_options.Show.Contains("emoji"))
@@ -176,6 +189,21 @@ internal sealed partial class MainWindow
         else if (_options.Show.Contains("settings"))
         {
             ShowPanel(ActivePanel.Settings);
+        }
+        else if (_options.Show.FirstOrDefault(page => page.StartsWith("heatmap", StringComparison.OrdinalIgnoreCase)) is { } heatmap)
+        {
+            ShowPanel(ActivePanel.Heatmap);
+            _heatmapView!.ShowMode(heatmap.ToLowerInvariant() switch
+            {
+                "heatmap-aim" => HeatmapMode.Aim,
+                "heatmap-back" => HeatmapMode.TakenBack,
+                _ => HeatmapMode.Touches,
+            });
+        }
+        else if (_options.Show.Contains("editor"))
+        {
+            OpenEditor();
+            _editor!.Text = _options.EditorText ?? "";
         }
     }
 
@@ -189,7 +217,7 @@ internal sealed partial class MainWindow
         _autoHideTimer.Tick += (_, _) =>
         {
             _autoHideTimer.Stop();
-            if (!_autoShown || _textFocused)
+            if (!_autoShown || _textFocused || EditorInUse)
             {
                 return;
             }
@@ -205,6 +233,8 @@ internal sealed partial class MainWindow
             HideKeyboard();
         };
 
+        InitializeEditor();
+        InitializeRecords();
         PollLocks();
         _pollTimer.Start();
     }
@@ -326,7 +356,7 @@ internal sealed partial class MainWindow
     /// </summary>
     private void UpdateSuggestionBar()
     {
-        IReadOnlyList<Suggestion> shown = ShortcutModifierActive() ? [] : _tracker.Suggestions;
+        IReadOnlyList<Suggestion> shown = ShortcutModifierActive() ? [] : EditorActive ? _editor!.Suggestions : _tracker.Suggestions;
         if (ReferenceEquals(shown, _shownSuggestions) || (shown.Count == 0 && _shownSuggestions.Count == 0))
         {
             return;
@@ -349,6 +379,12 @@ internal sealed partial class MainWindow
             // Ctrl, Alt or Win still held or locked: the edit would become shortcuts. Do nothing.
             _tracker.Reset();
             UpdateSuggestionBar();
+            return;
+        }
+
+        if (EditorActive)
+        {
+            _editor!.Accept(suggestion);
             return;
         }
 
@@ -436,6 +472,17 @@ internal sealed partial class MainWindow
                 _tracker.OnEnterSent();
                 break;
         }
+    }
+
+    /// <summary>The layout whose dictionary is in use: the one the user picked, else the one of the keys.</summary>
+    private KeyboardLayout DictionaryLayout =>
+        _layouts.FirstOrDefault(l => string.Equals(l.Id, _settings.DictionaryLanguage, StringComparison.OrdinalIgnoreCase)) ?? _layout;
+
+    /// <summary>A dictionary button: that language suggests words, whatever the keys are. The keys' own language follows the keys again.</summary>
+    private void SelectDictionary(KeyboardLayout layout)
+    {
+        _settings.DictionaryLanguage = ReferenceEquals(layout, _layout) ? "" : layout.Id;
+        ApplySettings();
     }
 
     /// <summary>Switches the keys to another layout and, when asked, the target window's Windows layout with it.</summary>
@@ -550,6 +597,22 @@ internal sealed partial class MainWindow
             return;
         }
 
+        if (_editor is { IsVisible: true } editor && window == editor.Handle)
+        {
+            // The text editor simply uses the layout of the keys.
+            _targetBlocked = false;
+            _layoutMismatch = false;
+            _targetWindow = window;
+            _targetHkl = hkl;
+            if (InputLanguage.DeviceOf(hkl) != _layout.DeviceId && !(_switchWindow == window && Environment.TickCount64 - _switchTime < SwitchWaitMs))
+            {
+                RequestWindowsSwitch();
+            }
+
+            UpdateBadge();
+            return;
+        }
+
         bool windowChanged = window != _targetWindow;
         bool layoutChanged = hkl != _targetHkl;
         long lastSeen = _targetSeen;
@@ -649,13 +712,20 @@ internal sealed partial class MainWindow
         }
     }
 
-    /// <summary>Loads the word list of the current layout in the background (once per file) and hands it to the tracker.</summary>
+    /// <summary>Loads the word list of the chosen language in the background (once per file) and hands it to the tracker.</summary>
     private void LoadDictionary()
     {
-        int version = ++_dictionaryVersion;
-        _tracker.SetDictionary(null, null);
+        KeyboardLayout language = DictionaryLayout;
+        if (language.Id == _dictionaryId)
+        {
+            return;
+        }
 
-        string? path = FindDictionary(_layout.Id);
+        _dictionaryId = language.Id;
+        int version = ++_dictionaryVersion;
+        UseDictionary(null);
+
+        string? path = FindDictionary(language.Id);
         if (path is null)
         {
             return;
@@ -663,8 +733,18 @@ internal sealed partial class MainWindow
 
         if (!_dictionaries.TryGetValue(path, out Task<LoadedDictionary?>? task))
         {
-            CultureInfo culture = CultureOf(_layout.Id);
-            task = Task.Run(() => LoadedDictionary.TryLoad(path, culture));
+            CultureInfo culture = CultureOf(language.Id);
+            bool restore = _settings.RememberWords && _options.KeepsRecords;
+            task = Task.Run(() =>
+            {
+                LoadedDictionary? loaded = LoadedDictionary.TryLoad(path, culture);
+                if (loaded is not null && restore)
+                {
+                    UserFiles.RestoreWords(Path.GetFileNameWithoutExtension(path), loaded.Engine);
+                }
+
+                return loaded;
+            });
             _dictionaries[path] = task;
         }
 
@@ -673,10 +753,18 @@ internal sealed partial class MainWindow
             {
                 if (version == _dictionaryVersion && done.Result is { } dictionary)
                 {
-                    _tracker.SetDictionary(dictionary.Words, dictionary.Engine);
+                    UseDictionary(dictionary);
                 }
             }),
             TaskScheduler.Default);
+    }
+
+    private void UseDictionary(LoadedDictionary? dictionary)
+    {
+        _dictionary = dictionary;
+        _tracker.SetDictionary(dictionary?.Words, dictionary?.Engine);
+        _editor?.SetEngine(dictionary?.Engine);
+        RequestStateDump();
     }
 
     /// <summary>Dictionaries/da-DK.txt, else Dictionaries/da.txt, else any Dictionaries/da-*.txt.</summary>

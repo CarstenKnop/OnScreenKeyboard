@@ -21,7 +21,8 @@ public enum SuggestionKind
 /// <param name="Kind">Why the word is suggested.</param>
 /// <param name="Score">
 /// Relative confidence; higher is better and a result list is ordered by descending score.
-/// Completions and learned words score above 1, corrections below 1. Scores are only comparable
+/// Completions and learned words score above 1, corrections below 1 unless they precede the completions.
+/// Scores are only comparable
 /// between suggestions produced by the same <see cref="PredictionEngine"/>.
 /// </param>
 public sealed record Suggestion(string Text, SuggestionKind Kind, double Score);

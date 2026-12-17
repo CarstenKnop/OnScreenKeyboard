@@ -28,6 +28,9 @@ internal sealed class KeyboardView : Canvas
     /// <summary>How far outside its key a finger may roll before the key is released, in key units.</summary>
     private const double SlideTolerance = 0.3;
 
+    /// <summary>A touch beside the keys (in the gap between two blocks, say) goes to a key this near, in key units.</summary>
+    private const double NearestKeyReach = 0.35;
+
     private readonly List<KeyCap> _caps = [];
     private readonly Dictionary<int, Track> _tracks = [];
     private KeyboardLayout? _layout;
@@ -39,6 +42,7 @@ internal sealed class KeyboardView : Canvas
     private bool _numLock = true;
     private bool _scrollLock;
     private double _unit = 1;
+    private double _bottomExtension;
 
     public KeyboardView()
     {
@@ -56,6 +60,9 @@ internal sealed class KeyboardView : Canvas
 
     /// <summary>Raised after keys were added, removed or moved (for the test-state dump).</summary>
     public event Action? KeysArranged;
+
+    /// <summary>A key was touched, and where on it: 0 to 1 from its left and top edge, a little outside when the touch was beside it.</summary>
+    public event Action<KeyDefinition, double, double>? Touched;
 
     public bool ShowFunctionRow
     {
@@ -75,12 +82,29 @@ internal sealed class KeyboardView : Canvas
         set => SetSection(ref _showNumpad, value);
     }
 
+    /// <summary>
+    /// How much taller the bottom row is than the others, in key units. At the bottom of the screen the space bar
+    /// and its neighbours reach the screen's very edge, where a thumb that aims a little low still hits them.
+    /// </summary>
+    public double BottomExtension
+    {
+        get => _bottomExtension;
+        set
+        {
+            if (Math.Abs(_bottomExtension - value) > 0.001)
+            {
+                _bottomExtension = value;
+                ArrangeKeys();
+            }
+        }
+    }
+
     /// <summary>Width of the visible sections in key units.</summary>
     public double UnitsWide =>
         MainUnits + (_showNav ? BlockGap + NavUnits : 0) + (_showNumpad ? BlockGap + NumpadUnits : 0);
 
     /// <summary>Height of the visible rows in key units.</summary>
-    public double UnitsHigh => MainRows + (_showFunctionRow ? FunctionRowHeight + FunctionRowGap : 0);
+    public double UnitsHigh => MainRows + _bottomExtension + (_showFunctionRow ? FunctionRowHeight + FunctionRowGap : 0);
 
     public IReadOnlyList<KeyCap> Caps => _caps;
 
@@ -231,8 +255,9 @@ internal sealed class KeyboardView : Canvas
             return false;
         }
 
-        _tracks[pointerId] = new Track(cap);
+        _tracks[pointerId] = new Track(cap, position);
         _engine.Press(pointerId, cap.Key);
+        Touched?.Invoke(cap.Key, (position.X - cap.Cell.X) / cap.Cell.Width, (position.Y - cap.Cell.Y) / cap.Cell.Height);
         return true;
     }
 
@@ -243,7 +268,7 @@ internal sealed class KeyboardView : Canvas
             return;
         }
 
-        Rect allowed = track.Cap.Cell;
+        Rect allowed = Rect.Union(track.Cap.Cell, track.Start);
         double tolerance = _unit * SlideTolerance;
         allowed.Inflate(tolerance, tolerance);
         if (!allowed.Contains(position))
@@ -262,17 +287,30 @@ internal sealed class KeyboardView : Canvas
         }
     }
 
+    /// <summary>The key at a place: the one whose cell it is in, else the nearest one when that is close by.</summary>
     private KeyCap? HitTest(Point position)
     {
+        KeyCap? nearest = null;
+        double shortest = _unit * NearestKeyReach;
         foreach (KeyCap cap in _caps)
         {
-            if (cap.Cell.Contains(position))
+            Rect cell = cap.Cell;
+            if (cell.Contains(position))
             {
                 return cap;
             }
+
+            double x = Math.Max(0, Math.Max(cell.Left - position.X, position.X - cell.Right));
+            double y = Math.Max(0, Math.Max(cell.Top - position.Y, position.Y - cell.Bottom));
+            double distance = Math.Sqrt((x * x) + (y * y));
+            if (distance < shortest)
+            {
+                shortest = distance;
+                nearest = cap;
+            }
         }
 
-        return null;
+        return nearest;
     }
 
     private void SetSection(ref bool field, bool value)
@@ -354,6 +392,10 @@ internal sealed class KeyboardView : Canvas
             bool functionRow = key.Row == KeyDefinition.FunctionRow;
             double top = functionRow ? 0 : rowsTop + key.Row;
             double height = functionRow ? FunctionRowHeight : key.Height;
+            if (!functionRow && key.Row + key.Height >= MainRows - 0.01)
+            {
+                height += _bottomExtension;
+            }
 
             var cell = new Rect((origin + key.X) * unitX, top * unitY, key.Width * unitX, height * unitY);
             cap.Place(cell, gap, _unit);
@@ -393,9 +435,12 @@ internal sealed class KeyboardView : Canvas
         }
     }
 
-    private sealed class Track(KeyCap cap)
+    private sealed class Track(KeyCap cap, Point start)
     {
         public KeyCap Cap { get; } = cap;
+
+        /// <summary>Where the finger came down; beside the key when the key was only the nearest one.</summary>
+        public Point Start { get; } = start;
 
         public bool SlidOff { get; set; }
     }

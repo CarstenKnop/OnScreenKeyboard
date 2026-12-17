@@ -122,7 +122,7 @@ internal static class Runner
         }
 
         DescribeAppDiagnostics(before, session.State());
-        IReadOnlyList<ForegroundChange> lost = session.Foreground.LostSince(t.Started);
+        IReadOnlyList<ForegroundChange> lost = [.. session.Foreground.LostSince(t.Started).Where(change => change.Window != session.EditorWindow)];
         foreach (ForegroundChange change in lost.Take(3))
         {
             t.Fail(

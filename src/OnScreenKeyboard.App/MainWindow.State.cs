@@ -153,6 +153,15 @@ internal sealed partial class MainWindow
                 WriteControl(json, "suggestion:" + i, element, text, window);
             }
 
+            if (_editor is { IsVisible: true } editor)
+            {
+                Int32Rect editorWindow = WindowInterop.GetBounds(editor.Handle);
+                foreach ((string id, FrameworkElement element) in editor.Controls)
+                {
+                    WriteControl(json, id, element, null, editorWindow);
+                }
+            }
+
             if (_panel == ActivePanel.Emoji && _emojiPanel is not null)
             {
                 int n = 0;
@@ -216,6 +225,16 @@ internal sealed partial class MainWindow
 
         json.WriteEndArray();
 
+        json.WriteString("dictionary", DictionaryLayout.Id);
+        json.WriteBoolean("dictionaryLoaded", _dictionary is not null);
+        json.WriteStartObject("editor");
+        json.WriteBoolean("visible", _editor is { IsVisible: true });
+        json.WriteBoolean("active", EditorActive);
+        json.WriteString("text", _editor?.Text ?? "");
+        json.WriteNumber("target", (long)(_foreground?.LastApplicationWindow ?? 0));
+        json.WriteEndObject();
+        json.WriteNumber("heatmapTouches", _heatmap.Total);
+
         json.WriteNumber("failedSends", _sender.FailedSends);
         json.WriteEndObject();
     }
@@ -235,6 +254,10 @@ internal sealed partial class MainWindow
         var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(
             width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, System.Windows.Media.PixelFormats.Pbgra32);
         bitmap.Render(_chrome);
+        if (_editor is { IsVisible: true } editor)
+        {
+            bitmap = WithEditorAbove(bitmap, editor, dpi);
+        }
 
         var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
         encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
@@ -246,6 +269,35 @@ internal sealed partial class MainWindow
 
         using var file = File.Create(path);
         encoder.Save(file);
+    }
+
+    /// <summary>A picture of the text editor above one of the keyboard, as they stand on the screen.</summary>
+    private static System.Windows.Media.Imaging.RenderTargetBitmap WithEditorAbove(
+        System.Windows.Media.Imaging.BitmapSource keyboard, TextEditorWindow editor, DpiScale dpi)
+    {
+        editor.UpdateLayout();
+        int width = (int)Math.Ceiling(editor.Chrome.ActualWidth * dpi.DpiScaleX);
+        int height = (int)Math.Ceiling(editor.Chrome.ActualHeight * dpi.DpiScaleY);
+        var top = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            width, height, dpi.PixelsPerInchX, dpi.PixelsPerInchY, System.Windows.Media.PixelFormats.Pbgra32);
+        top.Render(editor.Chrome);
+
+        double gap = 6;
+        var both = new System.Windows.Media.DrawingVisual();
+        using (System.Windows.Media.DrawingContext context = both.RenderOpen())
+        {
+            context.DrawImage(top, new Rect((keyboard.Width - top.Width) / 2, 0, top.Width, top.Height));
+            context.DrawImage(keyboard, new Rect(0, top.Height + gap, keyboard.Width, keyboard.Height));
+        }
+
+        var result = new System.Windows.Media.Imaging.RenderTargetBitmap(
+            keyboard.PixelWidth,
+            height + keyboard.PixelHeight + (int)Math.Ceiling(gap * dpi.DpiScaleY),
+            dpi.PixelsPerInchX,
+            dpi.PixelsPerInchY,
+            System.Windows.Media.PixelFormats.Pbgra32);
+        result.Render(both);
+        return result;
     }
 
     /// <summary>Writes a control, unless it is hidden or cut off (its centre outside the window), so a test never taps beside the keyboard.</summary>

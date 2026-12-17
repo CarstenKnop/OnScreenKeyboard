@@ -173,10 +173,16 @@ internal sealed class TouchScroller
 
         e.Handled = true;
         Point p = e.GetTouchPoint(_scroll).Position;
+        double from = Along(p);
         if (!contact.Moved && (p - contact.Start).Length > TapSlop)
         {
             contact.Moved = true;
             contact.Button?.SetTouchPressed(false);
+
+            // The page follows from where the movement stopped being a tap. While the page is still being drawn, a
+            // quick swipe arrives as one single movement; counted from its end, it would scroll nothing.
+            double start = Along(contact.Start);
+            from = start + Math.Clamp(from - start, -TapSlop, TapSlop);
         }
 
         if (!contact.Moved)
@@ -186,10 +192,10 @@ internal sealed class TouchScroller
 
         if (_panner is null)
         {
-            // This finger moves the page from here on (no jump: it starts where the finger is now).
+            // This finger moves the page from here on.
             StopMomentum();
             _panner = contact;
-            contact.Anchor = Along(p);
+            contact.Anchor = from;
             contact.AnchorOffset = _horizontal ? _scroll.HorizontalOffset : _scroll.VerticalOffset;
         }
 

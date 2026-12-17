@@ -25,7 +25,7 @@ internal sealed partial class MainWindow : Window
     private const double FooterHeight = 22;
 
     /// <summary>From this window width (in DIPs) the suggestions sit inside the toolbar instead of on their own row.</summary>
-    private const double WideLayoutWidth = 1280;
+    private const double WideLayoutWidth = 1480;
 
     private readonly AppOptions _options;
     private readonly AppSettings _settings;
@@ -35,6 +35,9 @@ internal sealed partial class MainWindow : Window
     private readonly IReadOnlyList<KeyboardLayout> _layouts;
     private readonly Dictionary<string, FrameworkElement> _controls = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ToggleButton> _layoutButtons = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ToggleButton> _dictionaryButtons = new(StringComparer.Ordinal);
+    private readonly StackPanel _dictionaryGroup = new() { Orientation = Orientation.Horizontal, Margin = new Thickness(10, 0, 0, 0) };
+    private readonly TextBlock _dictionaryIcon = Ui.Icon(Ui.GlyphDictionary, 16);
 
     private readonly Border _chrome = new() { BorderThickness = new Thickness(1) };
     private readonly Grid _toolbar = new() { Height = ToolbarHeight, Background = Brushes.Transparent };
@@ -60,6 +63,7 @@ internal sealed partial class MainWindow : Window
     private ToggleButton _touchpadToggle = null!;
     private ToggleButton _settingsToggle = null!;
     private ToggleButton _trayToggle = null!;
+    private ToggleButton _editorToggle = null!;
 
     /// <summary>Toolbar buttons that make room on a narrow keyboard, the first to go first (see <see cref="FitToolbar"/>).</summary>
     private FrameworkElement[] _collapsible = [];
@@ -150,6 +154,7 @@ internal sealed partial class MainWindow : Window
         Keys,
         Emoji,
         Settings,
+        Heatmap,
     }
 
     /// <summary>Raised after the user changed a setting (the app saves and reacts).</summary>
@@ -157,6 +162,9 @@ internal sealed partial class MainWindow : Window
 
     /// <summary>Raised when the user asks to close the program.</summary>
     public event Action? ExitRequested;
+
+    /// <summary>Set by the app when another program has the hotkey.</summary>
+    public bool HotkeyTaken { get; set; }
 
     /// <summary>The native handle; valid after <see cref="Prepare"/>.</summary>
     public nint Handle => _hwnd;
@@ -207,6 +215,7 @@ internal sealed partial class MainWindow : Window
         root.Children.Add(_content);
 
         _keysHost.Children.Add(_keys);
+        _keysHost.SizeChanged += (_, _) => UpdateKeyWidth();
         _panelHost.SetResourceReference(Border.BackgroundProperty, Theme.WindowBg);
         _keysHost.Children.Add(_panelHost);
         _content.Children.Add(_keysHost);
@@ -247,6 +256,23 @@ internal sealed partial class MainWindow : Window
             left.Children.Add(button);
         }
 
+        // The same languages once more, for the dictionary: writing English on Danish keys, say.
+        _dictionaryIcon.Margin = new Thickness(0, 0, 6, 0);
+        _dictionaryGroup.ToolTip = "Language of the word suggestions";
+        _dictionaryGroup.Children.Add(_dictionaryIcon);
+        foreach (KeyboardLayout layout in _layouts)
+        {
+            KeyboardLayout target = layout;
+            ToggleButton button = Ui.Toggle(layout.ShortName, _ => SelectDictionary(target));
+            button.MinWidth = 38;
+            button.Padding = new Thickness(6, 0, 6, 0);
+            System.Windows.Automation.AutomationProperties.SetName(button, "Dictionary " + layout.Name);
+            _dictionaryButtons[layout.Id] = button;
+            _controls["dictionary:" + layout.Id] = button;
+            _dictionaryGroup.Children.Add(button);
+        }
+
+        left.Children.Add(_dictionaryGroup);
         _toolbar.Children.Add(left);
 
         DockPanel.SetDock(_badge, Dock.Left);
@@ -258,6 +284,10 @@ internal sealed partial class MainWindow : Window
         StackPanel right = _toolbarRight;
         Grid.SetColumn(right, 2);
         _toolbar.Children.Add(right);
+
+        _editorToggle = AddToggle(right, "toggle:editor", Ui.Icon(Ui.GlyphEdit, 17), _ => AfterTouch(ToggleEditor));
+        _editorToggle.ToolTip = "Write in a text editor first, then send";
+        System.Windows.Automation.AutomationProperties.SetName(_editorToggle, "Text editor");
 
         // The sections change the size of a floating keyboard, the placement button moves it and the close
         // button hides it: after a tap with a finger they wait until Windows is done with it (AfterTouch).
@@ -308,7 +338,7 @@ internal sealed partial class MainWindow : Window
 
         // On a keyboard too narrow for every button (a portrait screen) these make room, the first
         // first. The settings page has all of them but the last two; the layouts, settings and close stay.
-        _collapsible = [theme, _trayToggle, placement, _navToggle, _functionToggle, _numpadToggle, _touchpadToggle, _emojiToggle];
+        _collapsible = [theme, _trayToggle, _dictionaryGroup, placement, _navToggle, _functionToggle, _numpadToggle, _touchpadToggle, _emojiToggle, _editorToggle];
         _toolbar.SizeChanged += (_, _) => FitToolbar();
 
         AttachMoveDrag();
@@ -326,8 +356,9 @@ internal sealed partial class MainWindow : Window
         (double needed, double[] widths) = MeasureToolbar(withGrip: _grip.Visibility == Visibility.Visible);
         for (int i = 0; i < _collapsible.Length; i++)
         {
-            bool hide = needed > available;
-            if (hide)
+            bool unused = ReferenceEquals(_collapsible[i], _dictionaryGroup) && !_settings.ShowSuggestions;
+            bool hide = unused || needed > available;
+            if (hide && !unused)
             {
                 needed -= widths[i];
             }
@@ -361,6 +392,11 @@ internal sealed partial class MainWindow : Window
         _toolbarRight.Measure(unlimited);
         double width = _toolbarLeft.DesiredSize.Width + _toolbarRight.DesiredSize.Width + 24;
         double[] widths = [.. _collapsible.Select(b => b.DesiredSize.Width)];
+        if (!_settings.ShowSuggestions)
+        {
+            // Without suggestions there is nothing to choose a dictionary for.
+            width -= _dictionaryGroup.DesiredSize.Width;
+        }
 
         for (int i = 0; i < _collapsible.Length; i++)
         {
@@ -381,13 +417,18 @@ internal sealed partial class MainWindow : Window
 
     /// <summary>
     /// The narrowest the floating keyboard may get, in DIP: every button of the toolbar must fit
-    /// (the warning and the suggestions in the middle make do with what is left).
+    /// (the warning and the suggestions in the middle make do with what is left), except the dictionary's.
     /// </summary>
     /// <remarks>
     /// The floating keyboard always shows its grip, also when it is only about to float. Plus 3 for the
     /// window's border: 1 DIP a side, which layout rounding makes up to 1.5 DIP (2 pixels at 150 %).
     /// </remarks>
-    private double MinFloatingWidthDip() => Math.Max(MinFloatingWidthBaseDip, Math.Ceiling(MeasureToolbar(withGrip: true).Width + 3));
+    private double MinFloatingWidthDip()
+    {
+        (double width, double[] widths) = MeasureToolbar(withGrip: true);
+        double optional = _settings.ShowSuggestions ? widths[Array.IndexOf(_collapsible, _dictionaryGroup)] : 0;
+        return Math.Max(MinFloatingWidthBaseDip, Math.Ceiling(width - optional + 3));
+    }
 
     /// <summary>A finger swiping at the edge of a page must not move the whole window (WPF's default).</summary>
     protected override void OnManipulationBoundaryFeedback(System.Windows.Input.ManipulationBoundaryFeedbackEventArgs e) => e.Handled = true;
@@ -400,12 +441,22 @@ internal sealed partial class MainWindow : Window
             button.IsChecked = id == _layout.Id;
         }
 
+        string dictionary = DictionaryLayout.Id;
+        foreach ((string id, ToggleButton button) in _dictionaryButtons)
+        {
+            button.IsChecked = id == dictionary;
+        }
+
+        // The book lights up while the dictionary is not the one of the keys.
+        _dictionaryIcon.SetResourceReference(TextBlock.ForegroundProperty, dictionary == _layout.Id ? Theme.KeyTextDim : Theme.Accent);
+        _editorToggle.IsChecked = _editor is { IsVisible: true };
+
         _functionToggle.IsChecked = _settings.ShowFunctionRow;
         _navToggle.IsChecked = _settings.ShowNav;
         _numpadToggle.IsChecked = _settings.ShowNumpad;
         _emojiToggle.IsChecked = _panel == ActivePanel.Emoji;
         _touchpadToggle.IsChecked = _settings.ShowTouchpad;
-        _settingsToggle.IsChecked = _panel == ActivePanel.Settings;
+        _settingsToggle.IsChecked = _panel is ActivePanel.Settings or ActivePanel.Heatmap;
         _trayToggle.IsChecked = StaysInTray;
         _placementLabel.Text = _placement switch
         {
@@ -456,13 +507,26 @@ internal sealed partial class MainWindow : Window
             case ActivePanel.Settings:
                 if (_settingsPanel is null)
                 {
-                    _settingsPanel = new SettingsPanel(_settings, () => AfterTouch(ApplySettings), () => AfterTouch(() => ExitRequested?.Invoke()));
+                    _settingsPanel = new SettingsPanel(_settings, new SettingsActions(
+                        Apply: () => AfterTouch(ApplySettings),
+                        Exit: () => AfterTouch(() => ExitRequested?.Invoke()),
+                        ShowHeatmap: () => ShowPanel(ActivePanel.Heatmap),
+                        ClearHeatmap: ClearHeatmap,
+                        ForgetWords: ForgetWords,
+                        HotkeyTaken: () => HotkeyTaken,
+                        Languages: [.. _layouts.Select(l => (l.Name, l.Id))]));
                     _settingsPanel.Scrolled += RequestStateDump;
                     _settingsPanel.PlacementPicked += forAutomatic => _placementPicked = forAutomatic;
                 }
 
                 _settingsPanel.Refresh();
                 _panelHost.Child = _settingsPanel;
+                break;
+
+            case ActivePanel.Heatmap:
+                _heatmapView ??= new HeatmapView(_heatmap, () => ShowPanel(ActivePanel.Settings), ClearHeatmap, SaveHeatmapPicture);
+                _heatmapView.Show(_layout, _settings, _keys.BottomExtension);
+                _panelHost.Child = _heatmapView;
                 break;
 
             default:
@@ -538,6 +602,10 @@ internal sealed partial class MainWindow : Window
         UpdateBars();
         UpdateTouchpadWidth();
         RequestStateDump();
+        if (_editor is { IsVisible: true })
+        {
+            PlaceEditor();
+        }
     }
 
     /// <summary>Applies the settings object to the running keyboard, then saves it.</summary>
@@ -555,6 +623,9 @@ internal sealed partial class MainWindow : Window
             _tracker.Enabled = _settings.ShowSuggestions;
         }
 
+        LoadDictionary();
+        ApplyRememberWords();
+        _editor?.Refresh();
         ApplySections();
         if ((_touchpadHost.Visibility == Visibility.Visible) != _settings.ShowTouchpad)
         {
@@ -600,8 +671,8 @@ internal sealed partial class MainWindow : Window
         _seenAutoPlacement = _settings.AutoPlacement;
         _seenManualPlacement = _settings.ManualPlacement;
         UpdateToolbar();
-        _settingsPanel?.Refresh();
         SettingsChanged?.Invoke();
+        _settingsPanel?.Refresh();
         RequestStateDump();
     }
 
@@ -649,6 +720,9 @@ internal sealed partial class MainWindow : Window
         _coverRaiseTimer.Stop();
         _afterTouchTimer.Stop();
         _afterTouch = null;
+        _editorTimer.Stop();
+        _recordTimer.Stop();
+        _editor?.CloseForGood();
         UndockAndRestore();
         _dock?.Dispose();
         _dock = null;

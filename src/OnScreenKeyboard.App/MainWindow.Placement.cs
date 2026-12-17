@@ -19,6 +19,12 @@ internal sealed partial class MainWindow
     private const double RowShareOfMonitor = 0.052;
 
     private const double MinRowDip = 40;
+
+    /// <summary>The keyboard at the bottom never takes more of the monitor's height than this.</summary>
+    private const double MaxShareOfMonitor = 0.7;
+
+    /// <summary>How much taller the bottom row is at the bottom of the screen (see <see cref="KeyboardView.BottomExtension"/>).</summary>
+    private const double BottomRowExtension = 0.22;
     private const double MaxRowDip = 84;
 
     /// <summary>The floating keyboard is never narrower than this, nor than its toolbar (see <see cref="MinFloatingWidthDip"/>).</summary>
@@ -213,6 +219,7 @@ internal sealed partial class MainWindow
             return;
         }
 
+        CloseEditor(giveFocusBack: EditorActive);
         ReleaseAllInput();
         CancelDrags();
 
@@ -577,6 +584,17 @@ internal sealed partial class MainWindow
             return result;
         }
 
+        if (_touchpadPanel is not null && _touchpadPanel.HandlePointerMessage(message, wParam, lParam))
+        {
+            if (message == WM_POINTERUP)
+            {
+                _lastTouchUp = Environment.TickCount64;
+            }
+
+            handled = true;
+            return 0;
+        }
+
         if (_dock is not null && _dock.HandleMessage(message, wParam, lParam))
         {
             handled = true;
@@ -651,6 +669,7 @@ internal sealed partial class MainWindow
             return;
         }
 
+        ArrangeForPlacement();
         if (_placement != Placement.Floating)
         {
             // A drag of the floating keyboard must not carry on with the docked or bottom keyboard.
@@ -745,6 +764,11 @@ internal sealed partial class MainWindow
                 break;
         }
 
+        if (_editor is { IsVisible: true })
+        {
+            PlaceEditor();
+        }
+
         // A taskbar that came in front meanwhile (one Explorer made anew) goes behind the keyboard again.
         KeepInFrontOfTaskbar();
 
@@ -757,6 +781,33 @@ internal sealed partial class MainWindow
 
         UpdateToolbar();
         RequestStateDump();
+    }
+
+    /// <summary>
+    /// At the bottom of the screen the keys reach the window's sides and bottom edge (no border, no margin), and
+    /// they may be narrower than the window; a floating keyboard has a frame around them.
+    /// </summary>
+    private void ArrangeForPlacement()
+    {
+        bool floating = _placement == Placement.Floating;
+        _chrome.BorderThickness = floating ? new Thickness(1) : new Thickness(0, 1, 0, 0);
+        _keysHost.Margin = floating ? new Thickness(4, 0, 4, 4) : default;
+        _keys.BottomExtension = floating ? 0 : BottomRowExtension;
+        UpdateKeyWidth();
+    }
+
+    /// <summary>Gives the keys the width the user chose, on the side the user chose.</summary>
+    private void UpdateKeyWidth()
+    {
+        double available = _keysHost.ActualWidth;
+        bool narrow = _placement != Placement.Floating && _settings.KeyWidth < 0.999 && available > 0;
+        _keys.Width = narrow ? Math.Round(available * _settings.KeyWidth) : double.NaN;
+        _keys.HorizontalAlignment = !narrow ? HorizontalAlignment.Stretch : _settings.KeySide switch
+        {
+            KeySide.Left => HorizontalAlignment.Left,
+            KeySide.Right => HorizontalAlignment.Right,
+            _ => HorizontalAlignment.Center,
+        };
     }
 
     /// <summary>
@@ -966,16 +1017,20 @@ internal sealed partial class MainWindow
         double scale = screen.Scale;
         double widthDip = screen.Work.Width / scale;
         double row = Math.Clamp(screen.Monitor.Height / scale * RowShareOfMonitor, MinRowDip, MaxRowDip) * _settings.KeySize;
-        double keysHigh = row * _keys.UnitsHigh;
+        double unitsHigh = _keys.UnitsHigh - _keys.BottomExtension + BottomRowExtension;
+        double keysHigh = row * unitsHigh;
 
         // On a narrow (portrait) screen the pad gets the room it can, but never less than its minimum.
         double pad = _settings.ShowTouchpad ? Math.Clamp(keysHigh * TouchpadAspect, 170, Math.Max(170, widthDip * 0.3)) : 0;
 
-        // Keys are never taller than they are wide.
-        row = Math.Max(1, Math.Min(row, (widthDip - pad - 8) / _keys.UnitsWide));
+        // Keys are not taller than they are wide, unless the user made them taller; and the keyboard always
+        // leaves a good part of the screen for what is typed into.
+        double chrome = ToolbarHeight + (_settings.ShowSuggestions && widthDip < WideLayoutWidth ? SuggestionRowHeight : 0) + 1;
+        double highest = Math.Max(1, (screen.Monitor.Height / scale * MaxShareOfMonitor) - chrome) / unitsHigh;
+        double widest = (widthDip - pad) * _settings.KeyWidth / _keys.UnitsWide * Math.Max(1, _settings.KeySize);
+        row = Math.Max(1, Math.Min(row, Math.Min(widest, highest)));
 
-        double chrome = ToolbarHeight + (_settings.ShowSuggestions && widthDip < WideLayoutWidth ? SuggestionRowHeight : 0) + 4 + 2;
-        return (int)Math.Round((chrome + (row * _keys.UnitsHigh)) * scale);
+        return (int)Math.Round((chrome + (row * unitsHigh)) * scale);
     }
 
     /// <summary>

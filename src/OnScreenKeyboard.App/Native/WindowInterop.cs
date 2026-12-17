@@ -16,6 +16,18 @@ internal static class WindowInterop
         SetWindowLongPtr(hwnd, GWL_EXSTYLE, (nint)(style | WS_EX_NOACTIVATE | WS_EX_TOPMOST | WS_EX_TOOLWINDOW));
     }
 
+    /// <summary>Keeps a window that takes the focus out of Alt+Tab.</summary>
+    public static void HideFromAltTab(nint hwnd) =>
+        SetWindowLongPtr(hwnd, GWL_EXSTYLE, (nint)(GetWindowLongPtr(hwnd, GWL_EXSTYLE) | WS_EX_TOOLWINDOW));
+
+    /// <summary>The title of a window; empty when it has none.</summary>
+    public static string GetTitle(nint hwnd)
+    {
+        var buffer = new char[200];
+        int length = GetWindowTextW(hwnd, buffer, buffer.Length);
+        return length > 0 ? new string(buffer, 0, length) : "";
+    }
+
     /// <summary>
     /// Handles the two "may I activate you?" messages. Returns true when the message was answered.
     /// </summary>

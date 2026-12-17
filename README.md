@@ -1,6 +1,6 @@
 # On-Screen Keyboard
 
-A touch keyboard and mouse pad for Windows 11 touch screens, made as a replacement for the built-in touch keyboard. Danish, English (UK) and English (US) layouts, offline word suggestions, colour emoji and a mouse pad. It needs no driver and makes no network connections.
+A touch keyboard and mouse pad for Windows 11 touch screens, made as a replacement for the built-in touch keyboard. Danish, English (UK) and English (US) layouts, full offline dictionaries, a text editor with correction, colour emoji and a mouse pad. It needs no driver and makes no network connections.
 
 ![The keyboard with the Danish layout](docs/screenshots/keyboard-danish-light.png)
 
@@ -10,12 +10,14 @@ A touch keyboard and mouse pad for Windows 11 touch screens, made as a replaceme
 
 - **Three layouts:** Danish (the default), English (UK) and English (US), with AltGr characters where a real keyboard of the layout has them, and Danish accent keys (´ ¨ ^ ~ `).
 - **Optional sections:** function keys (F1 to F12), navigation keys and a numeric keypad, each switched on and off with one tap.
-- **Word suggestions** from offline word lists for each layout. Words you pick rank higher afterwards. None in password fields.
+- **Word suggestions** from full offline dictionaries: about 371,000 Danish and 149,000 English words. The dictionary has its own buttons, so you can write English on Danish keys. Words you use rank higher afterwards. None in password fields.
+- **Text editor:** write in a large text box with correction, automatic capitals and undo, then send the text to the field you came from.
 - **Emoji panel** in colour, with categories, skin tones and the emoji you used last.
 - **Mouse pad:** move the pointer, tap to click, two-finger tap to right-click, two-finger scroll, tap-and-move to drag.
 - **Three placements:** on top of the screen, pushing the screen up (like the Windows touch keyboard), or a floating window you can move, resize and make see-through.
 - **Opens by itself when you tap a text field**, and only when you tap right on it, so it does not pop up just because a window put the cursor in a text box. Closes again when you leave the field.
-- **Covers the taskbar** while it is open: the keys sit lower, there is more room above them, and a finger below the space bar does not hit the taskbar. No Windows setting is changed.
+- **Covers the taskbar** while it is open: the keys sit lower, there is more room above them, and the space bar reaches the edge of the screen. No Windows setting is changed.
+- **Made to fit your hands:** key height and width in percent, and a heatmap that shows where you really hit the keys.
 - **Types into windows that run as administrator** (Task Manager, an administrator PowerShell ...), through a signed install in Program Files.
 - Real multi-touch: hold Shift with one finger and type with another. Sticky Shift, Ctrl, Alt and Win. Held keys repeat.
 - Dark and light colours, three key sizes, a tray icon and the **Ctrl+Alt+K** hotkey.
@@ -29,6 +31,8 @@ A touch keyboard and mouse pad for Windows 11 touch screens, made as a replaceme
 | Function keys, navigation keys and numeric keypad (dark) | Emoji panel with categories and skin tones |
 | ![Mouse pad](docs/screenshots/mouse-pad.png) | ![Settings](docs/screenshots/settings.png) |
 | Mouse pad next to the UK layout | Settings page |
+| ![Text editor](docs/screenshots/text-editor.png) | ![Heatmap](docs/screenshots/heatmap.png) |
+| Text editor with correction | Heatmap of the touches (made-up data) |
 
 ## Install
 
@@ -46,7 +50,7 @@ Remove it again in **Settings > Apps > Installed apps**. The [manual](docs/manua
 The [user manual](docs/manual.md) explains everything. In short:
 
 - Tap a text field and the keyboard opens. Or tap the tray icon, or press Ctrl+Alt+K.
-- The toolbar switches layouts, sections, the emoji panel, the mouse pad, the placement and the colours. The gear opens the settings.
+- The toolbar switches layouts, dictionaries, sections, the text editor, the emoji panel, the mouse pad, the placement and the colours. The gear opens the settings.
 - **Tray** keeps the keyboard in the tray, so that it no longer opens by itself until you tap Tray again.
 - While it covers the taskbar, close it with **X** or Ctrl+Alt+K.
 
@@ -55,8 +59,7 @@ The [user manual](docs/manual.md) explains everything. In short:
 - No program can type on the sign-in screen or in the Windows administrator prompt (they run on a separate, secure screen). Use the Windows accessibility keyboard there.
 - Only the installed copy can type into windows that run as administrator. A copy built from the source code cannot.
 - Flag emoji appear as two letters, because the Windows emoji font has no flags.
-- The word lists are starter lists of about 13,000 Danish and 10,500 English words, written for this project.
-- Word suggestions know only what the keyboard typed itself.
+- Outside the text editor, word suggestions know only what the keyboard typed itself.
 - Not tested yet: Windows 10, Remote Desktop, several monitors with different scaling, and ARM PCs.
 
 ## Build from source
@@ -99,10 +102,13 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 | `--layout da-DK\|en-GB\|en-US` | Start with this layout. |
 | `--placement overlay\|push\|floating` | Start with this placement. |
 | `--theme dark\|light` | Start with these colours. |
-| `--show function,nav,numpad,touchpad,suggestions,emoji,settings` | Show these sections, or open the emoji or settings page, at start. |
+| `--show function,nav,numpad,touchpad,suggestions,emoji,settings,editor,heatmap` | Show these sections, or open the emoji page, settings page, text editor or heatmap, at start. `heatmap-aim` and `heatmap-back` open its other two views. |
 | `--hide function,nav,numpad,touchpad,suggestions` | Hide these sections at start. |
 | `--bounds x,y,width,height` | Position of the floating window, in screen pixels. |
 | `--test-mode` | No tray icon; settings are neither read nor saved; other windows are not moved. |
+| `--data <folder>` | In test mode, keep learned words and the heatmap in this folder, and record touches. |
+| `--heatmap <file>` | In test mode, show the heatmap in this file. |
+| `--editor-text <text>` | With `--show editor`, the text in it. |
 | `--auto-show` | In test mode, still open when a text field is touched. |
 | `--dump-state <file>` | Write the keyboard's state as JSON after every change. |
 | `--screenshot <file.png>` | Save a picture of the keyboard and exit (the screenshots above were made this way). |
@@ -113,7 +119,7 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 |---|---|
 | `tools/IconGen` | Draws the app icon (`dotnet run --project tools/IconGen`). |
 | `tools/LayoutGen` | Builds the layout files in `src/OnScreenKeyboard.App/Layouts` from the Windows keyboard layouts and checks every key label against what Windows types. Format: [docs/layout-format.md](docs/layout-format.md). |
-| `tools/wordlists/*/build.py` | Build the word lists in `src/OnScreenKeyboard.App/Dictionaries` (Python). |
+| `tools/wordlists/build_full.py` | Builds the word lists in `src/OnScreenKeyboard.App/Dictionaries` (Python) from the sources it names and the hand-written lists next to it. |
 | `tools/emoji-data/build.py` | Builds `Assets/emoji.json` (Python). |
 | `tools/ReleaseSigner` | Signs the keyboard and the uninstaller with a one-time certificate while setup is built. |
 | `tools/TouchTest`, `tools/FocusProbe`, `tools/DockProbe`, `tools/EmojiProbe` | Test and diagnostic programs. TouchTest can also check an installation's typing into administrator windows: see [docs/admin-windows.md](docs/admin-windows.md#how-to-check-an-installation). |
@@ -123,8 +129,8 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 | Folder | Contents |
 |---|---|
 | `src/OnScreenKeyboard.App` | The WPF app: window, keys, panels, tray icon, settings. |
-| `src/OnScreenKeyboard.Core` | Layouts and the key engine: pressing, releasing, sticky modifiers and key repeat. |
-| `src/OnScreenKeyboard.Prediction` | Word suggestions and corrections. |
+| `src/OnScreenKeyboard.Core` | Layouts, the key engine (pressing, releasing, sticky modifiers and key repeat) and the heatmap's counts. |
+| `src/OnScreenKeyboard.Prediction` | Word suggestions, corrections and the text rules of the editor. |
 | `src/OnScreenKeyboard.Touchpad` | Mouse pad gestures. |
 | `src/OnScreenKeyboard.EmojiRendering` | Colour emoji through DirectWrite. |
 | `src/OnScreenKeyboard.Docking` | Reserving the bottom of the screen ("push the screen up") and covering the taskbar. |
@@ -135,4 +141,4 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 
 ## Licence
 
-[MIT](LICENSE) © 2026 Carsten Knop. Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+[MIT](LICENSE) © 2026 Carsten Knop, except the word lists: [CC BY-SA 4.0 and their sources' terms](src/OnScreenKeyboard.App/Dictionaries/LICENSE.txt). Third-party components: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

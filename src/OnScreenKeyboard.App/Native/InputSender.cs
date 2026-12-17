@@ -162,6 +162,17 @@ internal sealed class InputSender : IKeySink
         }
     }
 
+    /// <summary>Presses and releases one key while Shift is down.</summary>
+    public void TapWithShift(ushort scanCode)
+    {
+        var shift = new KeyCode(ScanLeftShift, false, 0);
+        var code = new KeyCode(scanCode, false, 0);
+        lock (_gate)
+        {
+            Send([KeyInput(shift, up: false), KeyInput(code, up: false), KeyInput(code, up: true), KeyInput(shift, up: true)]);
+        }
+    }
+
     /// <summary>Sends text as Unicode characters, independent of the keyboard layout.</summary>
     public void SendUnicode(string text)
     {
@@ -170,7 +181,8 @@ internal sealed class InputSender : IKeySink
             return;
         }
 
-        var inputs = new List<INPUT>(text.Length * 2);
+        var inputs = new List<INPUT>((text.Length * 2) + 2);
+        inputs.AddRange(WakeInputs());
         foreach (char c in text)
         {
             AddUnicode(inputs, c);
@@ -200,6 +212,7 @@ internal sealed class InputSender : IKeySink
         }
 
         var inputs = new List<INPUT>(text.Length * 4);
+        inputs.AddRange(WakeInputs());
         foreach (char c in text)
         {
             if (hkl == 0 || forceUnicode || char.IsSurrogate(c) || !TryAddAsKeystroke(inputs, c, hkl))
@@ -282,6 +295,12 @@ internal sealed class InputSender : IKeySink
 
     private static bool TryAddAsKeystroke(List<INPUT> inputs, char c, nint hkl)
     {
+        // Not the others: a key press for a tab would leave the field, and one for an accent would wait for the next letter.
+        if (!char.IsLetterOrDigit(c) && c is not (' ' or ',' or '.'))
+        {
+            return false;
+        }
+
         short result = VkKeyScanEx(c, hkl);
         if (result == -1)
         {
@@ -376,6 +395,12 @@ internal sealed class InputSender : IKeySink
         };
         return input;
     }
+
+    /// <summary>
+    /// A key that does nothing, to go out before Unicode characters. A program is slow with the first key it ever gets, and
+    /// Windows then gives it the character of the next Unicode event instead of the first one ("rrodi" for "Frodi").
+    /// </summary>
+    private static INPUT[] WakeInputs() => MaskInputs();
 
     private static INPUT[] MaskInputs()
     {

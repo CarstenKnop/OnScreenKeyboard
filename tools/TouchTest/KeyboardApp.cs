@@ -143,6 +143,19 @@ internal sealed class KeyboardApp : IDisposable
         }
     }
 
+    /// <summary>Asks the running instance to close (WM_CLOSE), as Exit does, and waits until it is gone.</summary>
+    public void CloseForRestart()
+    {
+        _ = PostMessage(Read().Hwnd, WM_CLOSE, 0, 0);
+        if (!process.WaitForExit(5000))
+        {
+            throw new TestFailedException("the keyboard app did not close within 5 s after WM_CLOSE");
+        }
+    }
+
+    /// <summary>The folder where the app under test keeps learned words and its heatmap.</summary>
+    private static string DataFolder(string statePath) => statePath + ".data";
+
     /// <summary>Starts a new instance with the same command line (after <see cref="Kill"/>). Does not wait for its state.</summary>
     public void Restart()
     {
@@ -201,7 +214,27 @@ internal sealed class KeyboardApp : IDisposable
     }
 
     /// <summary>Deletes the state file (when the app no longer runs).</summary>
-    public void DeleteStateFile() => TryDelete(stateFile.Path);
+    public void DeleteStateFile()
+    {
+        TryDelete(stateFile.Path);
+        string data = DataFolder(stateFile.Path);
+        if (Directory.Exists(data))
+        {
+            foreach (string file in Directory.GetFiles(data))
+            {
+                TryDelete(file);
+            }
+
+            try
+            {
+                Directory.Delete(data);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                // Left behind in the temporary folder.
+            }
+        }
+    }
 
     /// <inheritdoc />
     public void Dispose() => process.Dispose();
@@ -221,6 +254,9 @@ internal sealed class KeyboardApp : IDisposable
         info.ArgumentList.Add(bounds.ToString());
         info.ArgumentList.Add("--dump-state");
         info.ArgumentList.Add(statePath);
+
+        info.ArgumentList.Add("--data");
+        info.ArgumentList.Add(DataFolder(statePath));
         foreach (string argument in extraArguments)
         {
             info.ArgumentList.Add(argument);

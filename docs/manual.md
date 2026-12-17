@@ -11,15 +11,17 @@ This manual explains how to install and use the keyboard. For building it from t
 3. [Where the keyboard sits](#3-where-the-keyboard-sits)
 4. [The toolbar](#4-the-toolbar)
 5. [Typing](#5-typing)
-6. [Word suggestions](#6-word-suggestions)
-7. [Emoji](#7-emoji)
-8. [Mouse pad](#8-mouse-pad)
-9. [Settings](#9-settings)
-10. [Windows that run as administrator](#10-windows-that-run-as-administrator)
-11. [Your data](#11-your-data)
-12. [Update and remove](#12-update-and-remove)
-13. [Troubleshooting](#13-troubleshooting)
-14. [Command line](#14-command-line)
+6. [Word suggestions and dictionaries](#6-word-suggestions-and-dictionaries)
+7. [Text editor](#7-text-editor)
+8. [Emoji](#8-emoji)
+9. [Mouse pad](#9-mouse-pad)
+10. [Settings](#10-settings)
+11. [Heatmap: where you hit the keys](#11-heatmap-where-you-hit-the-keys)
+12. [Windows that run as administrator](#12-windows-that-run-as-administrator)
+13. [Your data](#13-your-data)
+14. [Update and remove](#14-update-and-remove)
+15. [Troubleshooting](#15-troubleshooting)
+16. [Command line](#16-command-line)
 
 ## 1. Install
 
@@ -29,7 +31,7 @@ The keyboard is made for Windows 11 on a 64-bit (x64) PC with a touch screen; it
 2. Run it from your **Downloads** folder (or another folder on your own PC). Setup refuses to run from a network drive.
 3. Windows SmartScreen may say "Windows protected your PC", because setup is not signed by a known publisher. Choose **More info**, then **Run anyway**.
 4. In setup, choose whether the keyboard starts with Windows and whether you want a desktop shortcut, then choose **Install**.
-5. Windows asks once for administrator approval ("Unknown publisher"). This is for the part of setup that writes to `C:\Program Files\OnScreenKeyboard`, adds the keyboard to the Start menu and to **Settings > Apps**, and trusts the keyboard's certificate (see [section 10](#10-windows-that-run-as-administrator)).
+5. Windows asks once for administrator approval ("Unknown publisher"). This is for the part of setup that writes to `C:\Program Files\OnScreenKeyboard`, adds the keyboard to the Start menu and to **Settings > Apps**, and trusts the keyboard's certificate (see [section 12](#12-windows-that-run-as-administrator)).
 
 When setup has finished, the keyboard opens. Its icon is in the notification area (next to the clock).
 
@@ -39,7 +41,7 @@ When setup has finished, the keyboard opens. Its icon is in the notification are
 
 - **Tap a text field.** The keyboard opens by itself. By default it does so only when your finger or pen lands right on the field (see [Only when I tap right on the text field](#only-when-i-tap-right-on-the-text-field)).
 - **Tray icon:** tap the keyboard icon in the notification area. Press and hold it (or right-click it) for **Stay in the tray**, **Settings** and **Exit**.
-- **Hotkey:** press **Ctrl+Alt+K** on a hardware keyboard.
+- **Hotkey:** press **Ctrl+Alt+K** on a hardware keyboard. You can choose another one on the settings page.
 - **Start menu:** start **On-Screen Keyboard**.
 
 To close it, tap **X** at the right end of the toolbar, or press Ctrl+Alt+K. When it opened by itself, it also closes by itself when you leave the text field.
@@ -69,7 +71,7 @@ The keyboard has three placements. The placement button in the toolbar switches 
 - **Push up:** Windows makes room for the keyboard. Maximised windows get shorter. A window that is not maximised is moved up just enough to keep the field you touched visible, and moved back when the keyboard closes (unless you moved it yourself in the meantime). While a full-screen game or video runs, the keyboard steps back behind it.
 - **Floating:** a window of its own. Drag it by its toolbar (or the move handle at the left end), and resize it with the corner at the bottom right. It can be made see-through on the settings page.
 
-**Cover the taskbar** (on by default). In the On top and Push up placements the keyboard lies over the taskbar while it is open. The keys sit lower, you get more room above them, and a finger that slips below the space bar does not hit the taskbar. No Windows setting is changed: when the keyboard closes, the taskbar is back as before. While the keyboard is open, the taskbar, its tray icons and the clock are hidden behind it, so close the keyboard with **X** or Ctrl+Alt+K. A taskbar that hides by itself, or one that is not at the bottom of the screen, is not covered.
+**Cover the taskbar** (on by default). In the On top and Push up placements the keyboard lies over the taskbar while it is open. The keys sit lower, you get more room above them, and the bottom row reaches the very edge of the screen: a tap just below the space bar is still a space. No Windows setting is changed: when the keyboard closes, the taskbar is back as before. While the keyboard is open, the taskbar, its tray icons and the clock are hidden behind it, so close the keyboard with **X** or Ctrl+Alt+K. A taskbar that hides by itself, or one that is not at the bottom of the screen, is not covered.
 
 ## 4. The toolbar
 
@@ -81,7 +83,9 @@ From left to right:
 |---|---|
 | Move handle | Drag it to move the floating keyboard. |
 | **DA**, **UK**, **US** | Switch the layout: Danish, English (UK), English (US). |
+| Book, then **DA**, **UK**, **US** | Switch the dictionary that the word suggestions come from, without changing the keys. |
 | (suggestions) | On a wide keyboard the word suggestions are shown here; on a narrow one in a row of their own. |
+| Pencil | Open the text editor (see [section 7](#7-text-editor)). Tap it again to close it. |
 | **F1-12** | Show or hide the function keys. |
 | **Nav** | Show or hide the navigation keys (Insert, Home, Page Up, the arrows ...). |
 | **123** | Show or hide the numeric keypad. |
@@ -93,7 +97,7 @@ From left to right:
 | **Tray** | Close the keyboard and keep it in the tray (see [section 2](#2-open-and-close-the-keyboard)). |
 | **X** | Close the keyboard. |
 
-On a narrow (portrait) screen the toolbar makes room by hiding buttons, in this order: colours, Tray, placement, Nav, F1-12, 123, then the mouse pad and emoji buttons. Everything they do is also on the settings page.
+On a narrow (portrait) screen the toolbar makes room by hiding buttons: first the dictionary buttons, then colours, Tray, placement, Nav, F1-12, 123, then the mouse pad and emoji buttons. Everything they do is also on the settings page.
 
 ## 5. Typing
 
@@ -103,11 +107,12 @@ On a narrow (portrait) screen the toolbar makes room by hiding buttons, in this 
 - **Accents** (Danish layout). ´ ¨ ^ ~ and ` wait for the next letter: ´ then e gives é, ¨ then u gives ü. The accent keys are marked in orange.
 - **Repeat.** A held key starts repeating after 0.5 seconds, 30 times a second. Both can be changed on the settings page.
 - **Layouts.** With **Keep the window I type in on the same keyboard layout** on (the default), switching between DA, UK and US also switches the Windows input language of the window you type in, so the characters you see on the keys are the characters you get.
+- **Near misses.** A touch in the gap between two blocks of keys, such as just above the number row, goes to the nearest key.
 - Nothing stays pressed when the keyboard closes, also not when you close it while holding a key.
 
 ![The English (US) layout](screenshots/keyboard-us-light.png)
 
-## 6. Word suggestions
+## 6. Word suggestions and dictionaries
 
 While you type, suggestions for the current word appear above the keys, or in the toolbar when the keyboard is wide. Tap one to finish or correct the word. It is followed by a space; a . , ! ? : ; or ) typed straight after it takes that space's place. Words you pick rank higher afterwards.
 
@@ -115,9 +120,30 @@ While you type, suggestions for the current word appear above the keys, or in th
 - There are none while Ctrl, Alt or Win is held.
 - The keyboard only knows what it typed itself. When you tap into the text, use the arrow keys, type on a hardware keyboard or move to another field, it starts afresh, and the word you are in the middle of gets no suggestions until the next word. Look at a suggestion before you tap it after you changed the text some other way: it replaces the letters the keyboard typed last.
 
-The word lists are starter lists of about 13,000 Danish and 10,500 English words.
+**Dictionary.** The dictionary follows the keys: Danish words on the Danish layout. The buttons after the book in the toolbar choose another one, for example English words while you type on the Danish keys. Tap the one that matches the keys to let the dictionary follow the keys again.
 
-## 7. Emoji
+The dictionaries hold about 371,000 Danish, 149,000 British English and 146,000 American English words, with the most common ones suggested first. They work without an internet connection.
+
+**Your own words.** The keyboard learns a word that is not in the dictionary the second time you type it. With **Remember my words** on (the default) it still knows it after a restart. Words typed in password fields and in terminal windows are not learned, nor are words with digits or signs in them saved. **Forget them** on the settings page deletes everything it learned.
+
+## 7. Text editor
+
+![The text editor above the keyboard](screenshots/text-editor.png)
+
+For anything longer than a few words, tap the **pencil** in the toolbar. A large text box opens above the keyboard. Write your text there, then tap **Send**: the editor closes and the text is typed into the field you came from. The line "Goes to" shows which window that is.
+
+- **Auto-correct** changes a mistyped word when you type a space, a comma, or a `!`, `?`, `;` or `)` after it. Press Backspace straight away to take the correction back; the word is then left alone.
+- **Capitals** starts each sentence with a capital letter.
+- A wavy line marks a word the dictionary does not know.
+- The word suggestions work in the whole text, also when you move the cursor into an older word.
+- **Send** puts the text into the field. **Send + Enter** also presses Enter afterwards, for example to send a chat message. Line breaks go out as Shift+Enter, which most chat programs take as a new line.
+- **Close** (or Esc) puts the editor away and keeps the text for next time. On a hardware keyboard, Ctrl+Enter sends.
+
+If another window comes to the front while the text is being typed, the keyboard stops, and what was not sent yet stays in the editor.
+
+On the settings page the editor can be set to open by itself when you touch a text field. It does not do so for password fields.
+
+## 8. Emoji
 
 ![The emoji panel](screenshots/emoji-panel.png)
 
@@ -125,7 +151,7 @@ Tap the smiley in the toolbar. The row at the top holds the categories (the cloc
 
 Flag emoji appear as two letters, because the Windows emoji font has no flags.
 
-## 8. Mouse pad
+## 9. Mouse pad
 
 ![The mouse pad next to the UK layout](screenshots/mouse-pad.png)
 
@@ -136,9 +162,9 @@ Tap the mouse button in the toolbar to show the pad next to the keys.
 - Move two fingers to scroll.
 - To drag, tap, then touch again and move.
 
-The pointer speed is on the settings page. Note: Windows also moves the (hidden) pointer to the finger on the pad. The next movement on the pad carries on from where the pad left the pointer, but a real mouse starts from the pad.
+The pointer speed is on the settings page.
 
-## 9. Settings
+## 10. Settings
 
 Tap the gear in the toolbar. On a wide keyboard the settings stand in two columns; drag a finger to scroll them. Changes take effect at once and are saved.
 
@@ -155,7 +181,9 @@ Tap the gear in the toolbar. On a wide keyboard the settings stand in two column
 | Close by itself when I leave the text field | **On**, Off |
 | **Look** | |
 | Colours | **Dark**, Light |
-| Key size at the bottom of the screen | Small, **Normal**, Large |
+| Key height at the bottom of the screen | 60 % to 160 %, **100 %** |
+| Key width at the bottom of the screen | 50 % to **100 %** (the whole width of the screen) |
+| Keys narrower than the screen stand | Left, **Middle**, Right |
 | Floating window | **Solid**, Slightly see-through, See-through |
 | **Mouse pad** | |
 | Pointer speed | Slow, **Normal**, Fast |
@@ -163,19 +191,47 @@ Tap the gear in the toolbar. On a wide keyboard the settings stand in two column
 | Function keys (F1 to F12) | **On**, Off |
 | Navigation keys (Home, End, Page Up ...) | On, **Off** |
 | Numeric keypad | On, **Off** |
-| Word suggestions | **On**, Off |
 | Sticky Shift, Ctrl, Alt and Win | **On**, Off |
 | A held key starts repeating after | 0.25 s, **0.5 s**, 0.75 s, 1 s |
 | Repeat speed | Slow, Medium, **Fast** |
 | Keep the window I type in on the same keyboard layout | **On**, Off |
+| **Words** | |
+| Word suggestions | **On**, Off |
+| Dictionary | **Same as the keys**, Dansk, English (UK), English (US) |
+| Remember my words | **On**, Off (deletes the saved words) |
+| Words the keyboard learned from me | Forget them |
+| **Text editor** | |
+| Open it by itself when I touch a text field | On, **Off** |
+| Correct words while I write | **On**, Off |
+| Start sentences with a capital letter | **On**, Off |
+| **Where I hit the keys** | |
+| Record where I touch the keys | On, **Off** |
+| Heatmap | Show, Clear |
 | **Program** | |
 | Start with Windows | as chosen in setup |
+| Hotkey to show or hide the keyboard | **Ctrl+Alt+K**, Ctrl+Alt+O, Ctrl+Shift+F12, None |
 
-At the bottom of the page are **Exit the keyboard** (it closes completely, also from the tray) and the hotkey and the place of the settings file.
+At the bottom of the page are **Exit the keyboard** (it closes completely, also from the tray) and the place of the keyboard's files. If another program already uses the hotkey, it says so there.
 
-**The settings file.** Settings are stored in `%APPDATA%\OnScreenKeyboard\settings.json`. You can edit it by hand, also while the keyboard runs; the keyboard reads it when it starts next. The hotkey can only be changed there: `"Hotkey": "Ctrl+Alt+K"` (an empty value turns it off). A damaged file is set aside as `settings.damaged-<date>.json` and the defaults are used.
+**The settings file.** Settings are stored in `%APPDATA%\OnScreenKeyboard\settings.json`. You can edit it by hand, also while the keyboard runs; the keyboard reads it when it starts next. A hotkey that is not among the choices can be set there: `"Hotkey": "Ctrl+Alt+K"` (an empty value turns it off). A damaged file is set aside as `settings.damaged-<date>.json` and the defaults are used.
 
-## 10. Windows that run as administrator
+## 11. Heatmap: where you hit the keys
+
+![The heatmap, with made-up data](screenshots/heatmap.png)
+
+If you often hit the wrong key, the heatmap helps to find out why. Switch on **Record where I touch the keys** on the settings page, use the keyboard as usual for some days, then tap **Show**.
+
+- **Touches** shows where on the keys and on the toolbar your fingers land.
+- **Aim** shows your average position on each key, compared with its middle.
+- **Taken back** shows how often you deleted a character again right after typing it.
+- Tap a key to see its numbers. The line below the keys sums it up, with the keys most often hit by mistake.
+- **Save picture** saves it in your Pictures folder. **Clear** starts over.
+
+If you hit the keys too low or beside them, try another key height or width on the settings page.
+
+Only sums are stored: how many touches fell on which part of which key. What you typed cannot be read from them, and nothing is recorded in password fields.
+
+## 12. Windows that run as administrator
 
 Windows only lets a program type into windows that run as administrator (Task Manager, Registry Editor, an administrator PowerShell ...) when that program is signed with a certificate the PC trusts, lies in `C:\Program Files`, and was started normally (from the Start menu, a shortcut, the tray at sign-in). The installed keyboard meets all of this:
 
@@ -188,16 +244,17 @@ No program can type on the sign-in screen or in the "Do you want to allow this a
 
 More detail, including the remaining risks: [Typing into windows that run as administrator](admin-windows.md).
 
-## 11. Your data
+## 13. Your data
 
 The keyboard makes no network connections. Everything stays on your PC, separately for each user, in `%APPDATA%\OnScreenKeyboard`:
 
 - `settings.json`: your settings.
-- `learned-<language>.txt`: the words you picked, so they rank higher.
+- `learned-<language>.txt`: the words you use and how often, so they rank higher. Not from password fields or terminal windows. Switch off **Remember my words** to delete them and save no more.
+- `heatmap.json`: the sums of the [heatmap](#11-heatmap-where-you-hit-the-keys), only if you switched the recording on.
 - `startup.log`: one line for each of the last 200 starts (time, version, the rights the keyboard ran with, your account's ID and the program's path). Never anything you typed.
 - An error log, only if something went wrong.
 
-## 12. Update and remove
+## 14. Update and remove
 
 **Update:** run the setup of the new version. It closes the running keyboard, replaces the program, keeps your settings and learned words, and starts the new keyboard.
 
@@ -205,7 +262,7 @@ The keyboard makes no network connections. Everything stays on your PC, separate
 
 **Without windows** (for scripts): `OnScreenKeyboard-Setup-<version>-x64.exe /quiet` installs, and `"C:\Program Files\OnScreenKeyboard\Uninstall.exe" /quiet` removes. Windows still asks for administrator approval. Exit codes: 0 done, 1602 cancelled, 1603 failed (see `%TEMP%\OnScreenKeyboard-Setup.log`), 1618 setup is already running. Run setup as the user who will use the keyboard, on that user's desktop: it cannot be deployed as the SYSTEM account.
 
-## 13. Troubleshooting
+## 15. Troubleshooting
 
 **Both this keyboard and the Windows touch keyboard pop up.** Set "Show the touch keyboard" to **Never** in **Settings > Time & language > Typing > Touch keyboard** (or use **Open typing settings** on the settings page).
 
@@ -217,12 +274,14 @@ The keyboard makes no network connections. Everything stays on your PC, separate
 
 **I cannot type into Task Manager or an administrator window.** Only the installed copy in `C:\Program Files\OnScreenKeyboard`, started from the Start menu, a shortcut or at sign-in, can. A copy started from another folder, or from a program that runs as administrator, cannot.
 
+**The text editor says that the other window did not come forward.** Tap the text field you want to fill, then tap the editor and **Send** again. Your text is still there.
+
 **I cannot reach the taskbar while the keyboard is open.** That is **Cover the taskbar**. Close the keyboard with X or Ctrl+Alt+K, or switch the setting off.
 
 **Setup says it cannot run from a network drive.** Copy it to your Downloads folder and run it from there.
 
 **Setup failed.** It writes what it did to `%TEMP%\OnScreenKeyboard-Setup.log`.
 
-## 14. Command line
+## 16. Command line
 
 `OnScreenKeyboard.exe --hidden` starts the keyboard in the notification area without showing it (this is how it starts with Windows). The installed keyboard accepts no other options. A build from the source code accepts more, for testing: see the [README](../README.md#command-line-options).

@@ -64,6 +64,12 @@ internal sealed class TypingTracker
 
     public event Action? SuggestionsChanged;
 
+    /// <summary>A word was learned: there is something new to save.</summary>
+    public event Action? Learned;
+
+    /// <summary>False where passwords may be typed like any other text (a terminal): words are suggested, none is learned.</summary>
+    public bool Learns { get; set; } = true;
+
     public IReadOnlyList<Suggestion> Suggestions { get; private set; } = [];
 
     /// <summary>
@@ -289,6 +295,7 @@ internal sealed class TypingTracker
         _pendingAccent = "";
         TextEdit edit = _context.Accept(suggestion);
         _engine?.Learn(suggestion.Text);
+        Learned?.Invoke();
         _autoSpaceArmed = true;
         Publish([]);
         return edit;
@@ -516,9 +523,21 @@ internal sealed class TypingTracker
         }
     }
 
+    /// <summary>Learns the words of a text written in the text editor.</summary>
+    public void LearnWords(IEnumerable<string> words)
+    {
+        foreach (string word in words)
+        {
+            Learn(word);
+        }
+    }
+
+    /// <summary>Forgets how often unknown words were typed; the engine's own words are the caller's.</summary>
+    public void ForgetWords() => _unknownWords.Clear();
+
     private void Learn(string word)
     {
-        if (_engine is null)
+        if (_engine is null || !Learns)
         {
             return;
         }
@@ -536,6 +555,7 @@ internal sealed class TypingTracker
         if (seen >= 1 || (_words?.Contains(word) ?? false))
         {
             _engine.Learn(word);
+            Learned?.Invoke();
         }
     }
 

@@ -31,6 +31,8 @@
   <ItemGroup>
     <!-- Lower-latency, better multi-touch input than the default WPF touch stack. -->
     <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.EnablePointerSupport" Value="true" />
+    <!-- The text editor's own text box must not bring up the Windows touch keyboard. -->
+    <RuntimeHostConfigurationOption Include="Switch.System.Windows.Input.Stylus.DisableImplicitTouchKeyboardInvocation" Value="true" />
   </ItemGroup>
 
   <ItemGroup>

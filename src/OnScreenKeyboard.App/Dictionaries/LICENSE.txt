@@ -1,0 +1,81 @@
+The word lists in this folder (da.txt, en-GB.txt, en-US.txt)
+============================================================
+
+Copyright (c) 2026 Carsten Knop, and the sources named below.
+
+The word lists are licensed under the Creative Commons Attribution-ShareAlike 4.0
+International licence (CC BY-SA 4.0): https://creativecommons.org/licenses/by-sa/4.0/
+You may share and change them, also commercially, if you credit the sources below and
+share your changed lists under the same licence. The Danish word forms themselves stay under the
+terms of their publisher as well (see 2). The keyboard's program code is separate and has
+its own licence (MIT).
+
+How they were made: tools/wordlists/build_full.py in the source code takes the words that
+a dictionary knows, counts how often each one occurs in film subtitles, and adds the
+hand-written lists of this project.
+
+
+1. How common the words are (all three lists)
+---------------------------------------------
+FrequencyWords by Hermit Dave, https://github.com/hermitdave/FrequencyWords
+Licence of the content: CC BY-SA 4.0. Changes: filtered, merged and recounted.
+
+Made from the OpenSubtitles2018 corpus, http://opus.nlpl.eu/OpenSubtitles2018.php
+P. Lison and J. Tiedemann (2016), OpenSubtitles2016: Extracting Large Parallel Corpora
+from Movie and TV Subtitles. Subtitles from http://www.opensubtitles.org/
+
+
+2. Danish words (da.txt)
+------------------------
+Word forms of Den Danske Ordbog, from Det Danske Sprog- og Litteraturselskab (DSL),
+https://dsl.dk, https://korpus.dsl.dk/resources/details/ddo-fullforms.html
+Used under DSL's open terms: https://korpus.dsl.dk/resources/licences/dsl-open.html
+Those terms allow free use, changes and sharing, also commercially, but not publishing a
+dictionary in any form, or another product that competes with DSL's own products.
+DSL has no part in this keyboard.
+
+
+3. English words (en-GB.txt, en-US.txt)
+---------------------------------------
+Words of the large English Hunspell dictionaries made from SCOWL,
+https://wordlist.aspell.net
+
+Copyright 2000-2026 by Kevin Atkinson
+
+Permission to use, copy, modify, distribute, and sell any part of SCOWLv2, or
+word lists created from it, is hereby granted without fee, provided that the
+above copyright notice appears in all copies and that both the above
+copyright notice and this notice appear in supporting documentation.  Kevin
+Atkinson makes no representations about the suitability of this database for
+any purpose.  It is provided "as is" without express or implied warranty.
+
+SCOWL is derived from many sources, most of which are in the public domain, above all
+12dicts and ENABLE2K by Alan Beale. The word endings were worked out with the affix file
+of those dictionaries:
+
+Copyright 1993, Geoff Kuenning, Granada Hills, CA. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification, are
+permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this list of
+   conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice, this list of
+   conditions and the following disclaimer in the documentation and/or other materials
+   provided with the distribution.
+3. All modifications to the source code must be clearly marked as such. Binary
+   redistributions based on modified source code must be clearly marked as modified
+   versions in the documentation and/or other materials provided with the distribution.
+   (clause 4 removed with permission from Geoff Kuenning)
+5. The name of Geoff Kuenning may not be used to endorse or promote products derived from
+   this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY GEOFF KUENNING AND CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL
+GEOFF KUENNING OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

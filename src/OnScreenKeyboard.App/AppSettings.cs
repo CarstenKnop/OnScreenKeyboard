@@ -22,11 +22,23 @@ internal enum Placement
     Push,
 }
 
+/// <summary>Where keys narrower than the screen stand.</summary>
+internal enum KeySide
+{
+    Left,
+    Middle,
+    Right,
+}
+
 /// <summary>User settings, saved per user as JSON in %AppData%\OnScreenKeyboard\settings.json.</summary>
 internal sealed class AppSettings
 {
     /// <summary>How many recently used emoji are remembered.</summary>
     public const int MaxRecentEmoji = 48;
+
+    public const double MinKeyHeight = 0.6;
+    public const double MaxKeyHeight = 1.6;
+    public const double MinKeyWidth = 0.5;
 
     // A hand-edited file may have a comment, a comma too many, or a number in quotes: still read it.
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -53,6 +65,24 @@ internal sealed class AppSettings
     public bool ShowNumpad { get; set; }
 
     public bool ShowSuggestions { get; set; } = true;
+
+    /// <summary>The layout id whose dictionary suggests words (<c>en-GB</c>); empty for the one of the keys in use.</summary>
+    public string DictionaryLanguage { get; set; } = "";
+
+    /// <summary>Keep the words the user types for the next start, in files beside the settings.</summary>
+    public bool RememberWords { get; set; } = true;
+
+    /// <summary>Open the text editor when the user touches a text field.</summary>
+    public bool EditorAutoOpen { get; set; }
+
+    /// <summary>In the text editor, put a finished word right when it is clear what was meant.</summary>
+    public bool EditorAutoCorrect { get; set; } = true;
+
+    /// <summary>In the text editor, start every sentence with a capital letter.</summary>
+    public bool EditorAutoCapitals { get; set; } = true;
+
+    /// <summary>Count where on the keys the fingers come down, for the heatmap. Off until the user asks for it.</summary>
+    public bool RecordHeatmap { get; set; }
 
     public bool DarkTheme { get; set; } = true;
 
@@ -95,8 +125,14 @@ internal sealed class AppSettings
 
     public double PointerSpeed { get; set; } = 1.0;
 
-    /// <summary>Scale of the keys in the two bottom placements: 0.85 small, 1 normal, 1.15 large.</summary>
+    /// <summary>Height of the keys in the two bottom placements, as a share of the normal height.</summary>
     public double KeySize { get; set; } = 1.0;
+
+    /// <summary>Width of the keys in the two bottom placements, as a share of the room there is.</summary>
+    public double KeyWidth { get; set; } = 1.0;
+
+    /// <summary>Where keys that do not use the full width stand.</summary>
+    public KeySide KeySide { get; set; } = KeySide.Middle;
 
     /// <summary>Last floating window rectangle in physical pixels: x, y, width, height.</summary>
     public int[]? FloatingBounds { get; set; }
@@ -130,16 +166,23 @@ internal sealed class AppSettings
         RepeatDelayMs = Math.Clamp(RepeatDelayMs, 150, 2000);
         RepeatPerSecond = Math.Clamp(RepeatPerSecond, 2, 60);
         PointerSpeed = double.IsFinite(PointerSpeed) ? Math.Clamp(PointerSpeed, 0.25, 4) : 1;
-        KeySize = double.IsFinite(KeySize) ? Math.Clamp(KeySize, 0.6, 1.5) : 1;
+        KeySize = double.IsFinite(KeySize) ? Math.Clamp(KeySize, MinKeyHeight, MaxKeyHeight) : 1;
+        KeyWidth = double.IsFinite(KeyWidth) ? Math.Clamp(KeyWidth, MinKeyWidth, 1) : 1;
         FloatingOpacity = double.IsFinite(FloatingOpacity) ? Math.Clamp(FloatingOpacity, 0.4, 1) : 1;
         EmojiTone = Math.Clamp(EmojiTone, 0, 5);
         Layout ??= "da-DK";
         Hotkey ??= "";
+        DictionaryLanguage ??= "";
 
         // The JSON reader also accepts numbers for enums, so an edited file can hold values that do not exist.
         if (!Enum.IsDefined(ManualPlacement))
         {
             ManualPlacement = Placement.Overlay;
+        }
+
+        if (!Enum.IsDefined(KeySide))
+        {
+            KeySide = KeySide.Middle;
         }
 
         if (!Enum.IsDefined(AutoPlacement))

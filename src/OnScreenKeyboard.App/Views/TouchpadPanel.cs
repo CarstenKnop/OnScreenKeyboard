@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using OnScreenKeyboard.App.Native;
@@ -16,6 +15,13 @@ namespace OnScreenKeyboard.App.Views;
 /// click, tap-and-drag, two-finger scroll, two-finger tap for a right click) and two buttons
 /// that can be held down. The gestures are worked out by <see cref="TouchpadGestureEngine"/>.
 /// </summary>
+/// <remarks>
+/// The pad takes its fingers straight from the window's pointer messages (<see cref="HandlePointerMessage"/>), not
+/// from WPF's touch events. A touch that reaches WPF also reaches Windows' default handling, which makes mouse input
+/// of it: the pointer is thrown to the finger and back for every movement (measured: each of 40 movements of a
+/// finger), so it flickers, seems to be in two places and stays on the pad in the end. Windows makes no mouse input
+/// of a pointer message that the window answers itself.
+/// </remarks>
 internal sealed class TouchpadPanel : Grid, IMouseSink
 {
     private readonly InputSender _sender;
@@ -38,6 +44,9 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
     private POINT? _padPoint;
     private bool _padPointOnKeyboard;
     private double _speed = 1.0;
+
+    /// <summary>The fingers that came down on the pad, with what each one is on; null once it no longer counts.</summary>
+    private readonly Dictionary<uint, FrameworkElement?> _contacts = [];
 
     /// <param name="sender">Injects the mouse input.</param>
     /// <param name="ownBounds">The keyboard window's rectangle in screen pixels.</param>
@@ -72,17 +81,8 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
         _surface.SetResourceReference(Border.BackgroundProperty, Theme.PanelBg);
         _surface.SetResourceReference(Border.BorderBrushProperty, Theme.KeyBorder);
         ((TextBlock)_surface.Child).SetResourceReference(TextBlock.ForegroundProperty, Theme.KeyText);
-        Stylus.SetIsPressAndHoldEnabled(_surface, false);
-        Stylus.SetIsFlicksEnabled(_surface, false);
-        Stylus.SetIsTapFeedbackEnabled(_surface, false);
-        Stylus.SetIsTouchFeedbackEnabled(_surface, false);
         SetColumnSpan(_surface, 2);
         Children.Add(_surface);
-
-        _surface.TouchDown += OnTouchDown;
-        _surface.TouchMove += OnTouchMove;
-        _surface.TouchUp += OnTouchUp;
-        _surface.LostTouchCapture += OnLostTouchCapture;
 
         _left = new HoldButton("Left", down => PressButton(PadButton.Left, down));
         _right = new HoldButton("Right", down => PressButton(PadButton.Right, down));
@@ -151,9 +151,137 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
     {
         _timer.Stop();
         _gestures.Cancel();
-        _surface.ReleaseAllTouchCaptures();
-        _left.Cancel();
-        _right.Cancel();
+        _left.Release();
+        _right.Release();
+
+        // Fingers still down stay the pad's until they lift, but do nothing any more.
+        foreach (uint id in _contacts.Keys.ToList())
+        {
+            _contacts[id] = null;
+        }
+    }
+
+    /// <summary>
+    /// Takes the messages of fingers that came down on the pad. Returns true when the message was the pad's: the
+    /// window then answers it, and neither WPF nor Windows' default handling sees it.
+    /// </summary>
+    public bool HandlePointerMessage(int message, nint wParam, nint lParam)
+    {
+        if (message is not (WM_POINTERDOWN or WM_POINTERUPDATE or WM_POINTERUP or WM_POINTERCAPTURECHANGED))
+        {
+            return false;
+        }
+
+        uint id = (uint)((long)wParam & 0xFFFF);
+        if (message == WM_POINTERDOWN)
+        {
+            return PointerDown(id, lParam);
+        }
+
+        if (!_contacts.TryGetValue(id, out FrameworkElement? target))
+        {
+            return false;
+        }
+
+        if (message != WM_POINTERUPDATE)
+        {
+            _contacts.Remove(id);
+        }
+
+        if (target is HoldButton button)
+        {
+            if (message != WM_POINTERUPDATE)
+            {
+                button.Release();
+            }
+        }
+        else if (target is not null && message == WM_POINTERCAPTURECHANGED)
+        {
+            // Taken away (the window went, or Windows took the finger): no tap, no click.
+            _gestures.Cancel();
+            foreach (uint other in _contacts.Where(contact => ReferenceEquals(contact.Value, _surface)).Select(contact => contact.Key).ToList())
+            {
+                _contacts[other] = null;
+            }
+        }
+        else if (target is not null && PresentationSource.FromVisual(_surface) is not null)
+        {
+            Point p = _surface.PointFromScreen(PointOf(lParam));
+            if (message == WM_POINTERUPDATE)
+            {
+                _gestures.ContactMove((int)id, p.X, p.Y, Now);
+            }
+            else
+            {
+                _gestures.ContactUp((int)id, p.X, p.Y, Now);
+            }
+        }
+
+        return true;
+    }
+
+    private bool PointerDown(uint id, nint lParam)
+    {
+        if (!IsVisible || PresentationSource.FromVisual(this) is null || !GetPointerType(id, out int type) || type != PT_TOUCH)
+        {
+            return false;
+        }
+
+        Point screen = PointOf(lParam);
+        if (TargetAt(screen) is not { } target)
+        {
+            return false;
+        }
+
+        _contacts[id] = target;
+        ShowPointer();
+        if (target is HoldButton button)
+        {
+            if (!button.Press())
+            {
+                // A second finger on a button that is already held does nothing.
+                _contacts[id] = null;
+            }
+
+            return true;
+        }
+
+        UpdateSpeed();
+        Point p = _surface.PointFromScreen(screen);
+        _gestures.ContactDown((int)id, p.X, p.Y, Now);
+        _timer.Start();
+        return true;
+    }
+
+    /// <summary>The part of the pad at a place on the screen; the narrow gaps between its parts belong to the nearest one.</summary>
+    private FrameworkElement? TargetAt(Point screen)
+    {
+        Point p = PointFromScreen(screen);
+        if (p.X < 0 || p.Y < 0 || p.X >= ActualWidth || p.Y >= ActualHeight)
+        {
+            return null;
+        }
+
+        return p.Y < RowDefinitions[0].ActualHeight ? _surface
+            : p.X < ColumnDefinitions[0].ActualWidth ? _left
+            : _right;
+    }
+
+    private static Point PointOf(nint lParam) => new((short)((long)lParam & 0xFFFF), (short)(((long)lParam >> 16) & 0xFFFF));
+
+    /// <summary>
+    /// Windows hides the pointer while the screen is touched, until the mouse moves. The smallest movement there is
+    /// and back shows it as soon as a finger is on the pad, so the user sees where it is before moving it.
+    /// </summary>
+    private void ShowPointer()
+    {
+        BringPointerHome();
+        if (GetCursorPos(out POINT at))
+        {
+            _sender.MouseMove(1, 0);
+            _sender.MouseMove(-1, 0);
+            SetCursorPos(at.X, at.Y);
+        }
     }
 
     void IMouseSink.Move(int dx, int dy)
@@ -187,41 +315,6 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
     {
         // The gesture engine works in device-independent pixels; the pointer moves in screen pixels.
         _padSettings.Speed = _speed * VisualTreeHelper.GetDpi(this).DpiScaleX;
-    }
-
-    private void OnTouchDown(object? sender, TouchEventArgs e)
-    {
-        if (_surface.CaptureTouch(e.TouchDevice))
-        {
-            UpdateSpeed();
-            Point p = e.GetTouchPoint(_surface).Position;
-            _gestures.ContactDown(e.TouchDevice.Id, p.X, p.Y, Now);
-            _timer.Start();
-        }
-
-        e.Handled = true;
-    }
-
-    private void OnTouchMove(object? sender, TouchEventArgs e)
-    {
-        Point p = e.GetTouchPoint(_surface).Position;
-        _gestures.ContactMove(e.TouchDevice.Id, p.X, p.Y, Now);
-        e.Handled = true;
-    }
-
-    private void OnTouchUp(object? sender, TouchEventArgs e)
-    {
-        Point p = e.GetTouchPoint(_surface).Position;
-        _gestures.ContactUp(e.TouchDevice.Id, p.X, p.Y, Now);
-        _surface.ReleaseTouchCapture(e.TouchDevice);
-        e.Handled = true;
-    }
-
-    private void OnLostTouchCapture(object? sender, TouchEventArgs e)
-    {
-        // Normally the contact is already gone (lifted); this covers a capture taken away.
-        Point p = e.GetTouchPoint(_surface).Position;
-        _gestures.ContactUp(e.TouchDevice.Id, p.X, p.Y, Now);
     }
 
     private void OnTimer()
@@ -348,8 +441,6 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
     private sealed class HoldButton : Border
     {
         private readonly Action<bool> _changed;
-        private TouchDevice? _touch;
-
         public HoldButton(string text, Action<bool> changed)
         {
             _changed = changed;
@@ -367,43 +458,30 @@ internal sealed class TouchpadPanel : Grid, IMouseSink
                 VerticalAlignment = VerticalAlignment.Center,
             };
             SetResourceReference(BorderBrushProperty, Theme.KeyBorder);
-            Stylus.SetIsPressAndHoldEnabled(this, false);
             Paint();
         }
 
-        public bool IsDown => _touch is not null;
+        public bool IsDown { get; private set; }
 
-        public void Cancel() => ReleaseAllTouchCaptures();
-
-        protected override void OnTouchDown(TouchEventArgs e)
+        /// <summary>A finger came down on the button; false when another one already holds it.</summary>
+        public bool Press()
         {
-            base.OnTouchDown(e);
-            if (!IsDown && CaptureTouch(e.TouchDevice))
+            if (IsDown)
             {
-                _touch = e.TouchDevice;
-                Changed(true);
+                return false;
             }
 
-            e.Handled = true;
+            IsDown = true;
+            Changed(true);
+            return true;
         }
 
-        protected override void OnTouchUp(TouchEventArgs e)
+        /// <summary>The finger that held the button is gone.</summary>
+        public void Release()
         {
-            base.OnTouchUp(e);
-            if (ReferenceEquals(e.TouchDevice, _touch))
+            if (IsDown)
             {
-                ReleaseTouchCapture(e.TouchDevice);
-            }
-
-            e.Handled = true;
-        }
-
-        protected override void OnLostTouchCapture(TouchEventArgs e)
-        {
-            base.OnLostTouchCapture(e);
-            if (ReferenceEquals(e.TouchDevice, _touch))
-            {
-                _touch = null;
+                IsDown = false;
                 Changed(false);
             }
         }

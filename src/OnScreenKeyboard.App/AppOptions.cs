@@ -39,7 +39,19 @@ internal sealed class AppOptions
     /// <summary>Render the keyboard to this PNG file and exit.</summary>
     public string? ScreenshotPath { get; private set; }
 
-    /// <summary>Sections to show at start: any of function, nav, numpad, emoji, touchpad, settings.</summary>
+    /// <summary>Text to put in the text editor (shown with --show editor), for a picture of it.</summary>
+    public string? EditorText { get; private set; }
+
+    /// <summary>In test mode: show the heatmap in this file (it is never written).</summary>
+    public string? HeatmapPath { get; private set; }
+
+    /// <summary>In test mode: keep learned words and the touch heatmap in this folder, and record touches.</summary>
+    public string? DataFolder { get; private set; }
+
+    /// <summary>Whether learned words and the heatmap are read and saved: always, except in a test without a folder of its own for them.</summary>
+    public bool KeepsRecords => !TestMode || DataFolder is not null;
+
+    /// <summary>Sections to show at start: any of function, nav, numpad, emoji, touchpad, settings, editor, heatmap (or heatmap-aim, heatmap-back).</summary>
     public HashSet<string> Show { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Sections to hide at start.</summary>
@@ -100,6 +112,15 @@ internal sealed class AppOptions
                     // A picture of the default keyboard: runs like a test (no tray, settings untouched).
                     options.ScreenshotPath = FullPath(Next());
                     options.TestMode = true;
+                    break;
+                case "--editor-text":
+                    options.EditorText = Next();
+                    break;
+                case "--heatmap":
+                    options.HeatmapPath = FullPath(Next());
+                    break;
+                case "--data":
+                    options.DataFolder = FullPath(Next());
                     break;
                 case "--show":
                     AddAll(options.Show, Next());

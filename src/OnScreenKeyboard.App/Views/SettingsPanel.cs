@@ -1,9 +1,27 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Threading;
 using OnScreenKeyboard.App.Services;
 
 namespace OnScreenKeyboard.App.Views;
+
+/// <summary>What the settings page can ask the keyboard to do, and what it needs to know from it.</summary>
+/// <param name="Apply">Called after every change, so the keyboard updates at once and saves.</param>
+/// <param name="Exit">Closes the program.</param>
+/// <param name="ShowHeatmap">Opens the page with the heatmap.</param>
+/// <param name="ClearHeatmap">Forgets the recorded touches.</param>
+/// <param name="ForgetWords">Forgets the learned words.</param>
+/// <param name="HotkeyTaken">Says whether another program has the hotkey.</param>
+/// <param name="Languages">The dictionaries: name and id.</param>
+internal sealed record SettingsActions(
+    Action Apply,
+    Action Exit,
+    Action ShowHeatmap,
+    Action ClearHeatmap,
+    Action ForgetWords,
+    Func<bool> HotkeyTaken,
+    (string Name, string Id)[] Languages);
 
 /// <summary>
 /// The settings page that takes the place of the keys. Every choice is a row of large buttons:
@@ -16,23 +34,30 @@ internal sealed class SettingsPanel : Grid
 {
     private readonly AppSettings _settings;
     private readonly Action _apply;
+    private readonly SettingsActions _actions;
     private readonly List<Action> _refreshers = [];
     private readonly List<ToggleButton> _choiceButtons = [];
     private readonly SettingsColumns _sections = new() { Margin = new Thickness(14, 10, 14, 14) };
     private readonly ScrollViewer _scroll;
     private readonly TouchScroller _scroller;
+    private readonly DispatcherTimer _applySoon = new() { Interval = TimeSpan.FromMilliseconds(700) };
 
     /// <summary>The rows of the section being built.</summary>
     private StackPanel _rows = new();
 
     /// <param name="settings">The settings object that is edited in place.</param>
-    /// <param name="apply">Called after every change, so the keyboard updates at once and saves.</param>
-    /// <param name="exit">Called when the user asks to close the program.</param>
-    public SettingsPanel(AppSettings settings, Action apply, Action exit)
+    /// <param name="actions">What the page can ask the keyboard to do.</param>
+    public SettingsPanel(AppSettings settings, SettingsActions actions)
     {
         _settings = settings;
-        _apply = apply;
+        _actions = actions;
+        _apply = actions.Apply;
         Focusable = false;
+        _applySoon.Tick += (_, _) =>
+        {
+            _applySoon.Stop();
+            _apply();
+        };
 
         _scroll = new ScrollViewer
         {
@@ -82,7 +107,6 @@ internal sealed class SettingsPanel : Grid
         Choice("Function keys (F1 to F12)", onOff, () => _settings.ShowFunctionRow, v => _settings.ShowFunctionRow = v);
         Choice("Navigation keys (Home, End, Page Up ...)", onOff, () => _settings.ShowNav, v => _settings.ShowNav = v);
         Choice("Numeric keypad", onOff, () => _settings.ShowNumpad, v => _settings.ShowNumpad = v);
-        Choice("Word suggestions", onOff, () => _settings.ShowSuggestions, v => _settings.ShowSuggestions = v);
         Choice(
             "Sticky Shift, Ctrl, Alt and Win (tap once for the next key, twice to lock)",
             onOff,
@@ -104,13 +128,30 @@ internal sealed class SettingsPanel : Grid
             () => _settings.MatchWindowsLayout,
             v => _settings.MatchWindowsLayout = v);
 
+        Section("Words", column: 1);
+        Choice("Word suggestions", onOff, () => _settings.ShowSuggestions, v => _settings.ShowSuggestions = v);
+        Choice(
+            "Dictionary",
+            [("Same as the keys", ""), .. actions.Languages],
+            () => actions.Languages.Any(l => string.Equals(l.Id, _settings.DictionaryLanguage, StringComparison.OrdinalIgnoreCase)) ? _settings.DictionaryLanguage : "",
+            v => _settings.DictionaryLanguage = v);
+        Choice("Remember my words (in files on this PC, never from password fields)", onOff, () => _settings.RememberWords, v => _settings.RememberWords = v);
+        ButtonRow("Words the keyboard learned from me", Sized(HeatmapView.ConfirmButton("Forget them", "Tap again to forget", actions.ForgetWords)));
+
+        Section("Text editor", column: 1);
+        Choice("Open it by itself when I touch a text field", onOff, () => _settings.EditorAutoOpen, v => _settings.EditorAutoOpen = v);
+        Choice("Correct words while I write", onOff, () => _settings.EditorAutoCorrect, v => _settings.EditorAutoCorrect = v);
+        Choice("Start sentences with a capital letter", onOff, () => _settings.EditorAutoCapitals, v => _settings.EditorAutoCapitals = v);
+
         Section("Look", column: 0);
         Choice("Colours", [("Dark", true), ("Light", false)], () => _settings.DarkTheme, v => _settings.DarkTheme = v);
+        Percent("Key height at the bottom of the screen", AppSettings.MinKeyHeight, AppSettings.MaxKeyHeight, () => _settings.KeySize, v => _settings.KeySize = v);
+        Percent("Key width at the bottom of the screen", AppSettings.MinKeyWidth, 1, () => _settings.KeyWidth, v => _settings.KeyWidth = v);
         Choice(
-            "Key size at the bottom of the screen",
-            [("Small", 0.85), ("Normal", 1.0), ("Large", 1.15)],
-            () => _settings.KeySize,
-            v => _settings.KeySize = v);
+            "Keys narrower than the screen stand",
+            [("Left", KeySide.Left), ("Middle", KeySide.Middle), ("Right", KeySide.Right)],
+            () => _settings.KeySide,
+            v => _settings.KeySide = v);
         Choice(
             "Floating window",
             [("Solid", 1.0), ("Slightly see-through", 0.85), ("See-through", 0.7)],
@@ -124,8 +165,27 @@ internal sealed class SettingsPanel : Grid
             () => _settings.PointerSpeed,
             v => _settings.PointerSpeed = v);
 
+        Section("Where I hit the keys", column: 0);
+        Choice("Record where I touch the keys (only counts, never from password fields)", onOff, () => _settings.RecordHeatmap, v => _settings.RecordHeatmap = v);
+        ButtonRow(
+            "Heatmap",
+            Small("Show", 76, actions.ShowHeatmap),
+            Sized(HeatmapView.ConfirmButton("Clear", "Tap again to clear", actions.ClearHeatmap)));
+
         Section("Program", column: 1);
         Choice("Start with Windows", onOff, () => StartupRegistration.IsEnabled, v => StartupRegistration.Set(v));
+        string[] hotkeys = ["Ctrl+Alt+K", "Ctrl+Alt+O", "Ctrl+Shift+F12"];
+        if (settings.Hotkey.Length > 0 && !hotkeys.Contains(settings.Hotkey, StringComparer.OrdinalIgnoreCase))
+        {
+            // Written by hand in the settings file.
+            hotkeys = [settings.Hotkey, .. hotkeys];
+        }
+
+        Choice(
+            "Hotkey to show or hide the keyboard",
+            [.. hotkeys.Select(key => (key, key)), ("None", "")],
+            () => hotkeys.FirstOrDefault(key => string.Equals(key, _settings.Hotkey, StringComparison.OrdinalIgnoreCase)) ?? "",
+            v => _settings.Hotkey = v);
 
         // Windows' own touch keyboard may pop up next to this one when a text field is touched.
         TextBlock windowsLabel = Ui.Text(
@@ -141,17 +201,19 @@ internal sealed class SettingsPanel : Grid
         openTypingHost.Children.Add(openTyping);
         _rows.Children.Add(new ChoiceRow(windowsLabel, openTypingHost));
 
-        // Under both columns: the way out, and where the hotkey and the settings file are.
-        var exitButton = Ui.Button("Exit the keyboard", exit);
+        // Under both columns: the way out, and where the files are.
+        var exitButton = Ui.Button("Exit the keyboard", actions.Exit);
         exitButton.VerticalAlignment = VerticalAlignment.Center;
         exitButton.Margin = new Thickness(0);
         exitButton.Height = 40;
         exitButton.SetResourceReference(BackgroundProperty, Theme.KeyAltBg);
         exitButton.SetResourceReference(Control.BorderBrushProperty, Theme.KeyBorder);
 
-        string hotkey = string.IsNullOrWhiteSpace(settings.Hotkey) ? "none" : settings.Hotkey;
-        TextBlock note = Ui.Text($"Hotkey to show or hide: {hotkey}\nSettings file: {AppSettings.DefaultPath}", 12, Theme.KeyTextDim);
+        TextBlock note = Ui.Text("", 12, Theme.KeyTextDim);
         note.Margin = new Thickness(16, 0, 0, 0);
+        _refreshers.Add(() => note.Text =
+            (actions.HotkeyTaken() ? $"Another program uses {_settings.Hotkey}: pick another hotkey.\n" : "")
+            + "Settings, learned words and heatmap are in %APPDATA%\\OnScreenKeyboard");
 
         var footer = new Grid { Margin = new Thickness(4, 2, 4, 0) };
         footer.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -282,6 +344,81 @@ internal sealed class SettingsPanel : Grid
         });
 
         _rows.Children.Add(row);
+    }
+
+    /// <summary>
+    /// A percentage with a button for less, one for more and one for back to 100 %. The change takes effect a moment
+    /// after the last tap: it changes the size of the keyboard, and the buttons must not move under the finger.
+    /// </summary>
+    private void Percent(string title, double min, double max, Func<double> get, Action<double> set)
+    {
+        const double Step = 0.05;
+        TextBlock value = Ui.Text("", 15, Theme.KeyText, FontWeights.SemiBold);
+        value.Width = 62;
+        value.TextAlignment = TextAlignment.Center;
+
+        Button less = null!;
+        Button more = null!;
+        Button reset = null!;
+        less = Small("\u2212", 46, () => Change(get() - Step));
+        more = Small("+", 46, () => Change(get() + Step));
+        reset = Small("Reset", 70, () => Change(1));
+
+        var buttons = new WrapPanel { Orientation = Orientation.Horizontal };
+        buttons.Children.Add(less);
+        buttons.Children.Add(value);
+        buttons.Children.Add(more);
+        buttons.Children.Add(reset);
+        _rows.Children.Add(new ChoiceRow(Ui.Text(title, 14, Theme.KeyText), buttons));
+        _refreshers.Add(Show);
+
+        void Change(double wanted)
+        {
+            set(Math.Clamp(Math.Round(wanted / Step) * Step, min, max));
+            Show();
+            _applySoon.Stop();
+            _applySoon.Start();
+        }
+
+        void Show()
+        {
+            value.Text = Math.Round(get() * 100).ToString(System.Globalization.CultureInfo.InvariantCulture) + " %";
+            less.IsEnabled = get() > min + 0.001;
+            more.IsEnabled = get() < max - 0.001;
+            reset.IsEnabled = Math.Abs(get() - 1) > 0.001;
+        }
+    }
+
+    /// <summary>A row with buttons that do something at once.</summary>
+    private void ButtonRow(string title, params Button[] buttons)
+    {
+        var host = new WrapPanel { Orientation = Orientation.Horizontal };
+        foreach (Button button in buttons)
+        {
+            host.Children.Add(button);
+        }
+
+        _rows.Children.Add(new ChoiceRow(Ui.Text(title, 14, Theme.KeyText), host));
+    }
+
+    private static Button Sized(Button button)
+    {
+        button.Height = 38;
+        button.Margin = new Thickness(2);
+        button.SetResourceReference(BackgroundProperty, Theme.KeyAltBg);
+        return button;
+    }
+
+    /// <summary>A plain button in a row of the page.</summary>
+    private static Button Small(string text, double minWidth, Action click)
+    {
+        Button button = Ui.Button(text, click);
+        button.Height = 38;
+        button.MinWidth = minWidth;
+        button.Margin = new Thickness(2);
+        button.SetResourceReference(BackgroundProperty, Theme.KeyAltBg);
+        button.SetResourceReference(Control.BorderBrushProperty, Theme.KeyBorder);
+        return button;
     }
 
     private static void OpenTypingSettings()

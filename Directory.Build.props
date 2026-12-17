@@ -7,6 +7,11 @@
     <Deterministic>true</Deterministic>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- One version for the keyboard, setup and the uninstaller. -->
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- Debug information names the folders of the PC that built the release. -->
+    <DebugType>none</DebugType>
+    <DebugSymbols>false</DebugSymbols>
   </PropertyGroup>
 </Project>

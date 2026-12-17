@@ -40,6 +40,7 @@ internal sealed class App : Application
     private MessageWindow? _messages;
     private TrayIcon? _tray;
     private GlobalHotKey? _hotKey;
+    private string? _registeredHotkey;
     private AutoShow? _autoShow;
     private uint _showMessage;
     private uint _exitMessage;
@@ -164,9 +165,14 @@ internal sealed class App : Application
         _saveTimer.Stop();
 
         // After a failed start the settings may not even have been read: never save then.
-        if (!_options.TestMode && _started)
+        if (_started)
         {
-            SaveSettings();
+            if (!_options.TestMode)
+            {
+                SaveSettings();
+            }
+
+            _window?.SaveRecords();
         }
 
         Cleanup();
@@ -283,7 +289,18 @@ internal sealed class App : Application
 
         _hotKey = new GlobalHotKey(_messages);
         _hotKey.Pressed += () => Dispatcher.BeginInvoke(window.ToggleKeyboard);
-        _hotKey.Register(_settings.Hotkey);
+        RegisterHotkey();
+    }
+
+    /// <summary>Registers the hotkey of the settings, and says on the settings page when another program has it.</summary>
+    private void RegisterHotkey()
+    {
+        if (_hotKey is not null && _registeredHotkey != _settings.Hotkey)
+        {
+            _registeredHotkey = _settings.Hotkey;
+            bool registered = _hotKey.Register(_settings.Hotkey);
+            _window!.HotkeyTaken = !registered && !string.IsNullOrWhiteSpace(_settings.Hotkey);
+        }
     }
 
     private nint OnMessage(nint hwnd, int message, nint wParam, nint lParam, ref bool handled)
@@ -322,6 +339,7 @@ internal sealed class App : Application
         try
         {
             _autoShow = new AutoShow(_window!, _settings);
+            _window!.SeesPasswordFields = true;
         }
         catch (Exception ex)
         {
@@ -336,6 +354,7 @@ internal sealed class App : Application
     {
         // The watcher reads its options on its own threads: pass a changed option on at once, in tests too.
         _autoShow?.ApplySettings();
+        RegisterHotkey();
         if (_options.TestMode)
         {
             return;

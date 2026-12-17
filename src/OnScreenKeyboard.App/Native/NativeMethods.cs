@@ -17,7 +17,14 @@ internal static partial class NativeMethods
 
     public const int WM_MOUSEACTIVATE = 0x0021;
     public const int WM_INPUTLANGCHANGEREQUEST = 0x0050;
+    public const int WM_POINTERUPDATE = 0x0245;
+    public const int WM_POINTERDOWN = 0x0246;
+    public const int WM_POINTERUP = 0x0247;
     public const int WM_POINTERACTIVATE = 0x024B;
+    public const int WM_POINTERCAPTURECHANGED = 0x024C;
+
+    /// <summary>The POINTER_INPUT_TYPE of a finger on a touch screen.</summary>
+    public const int PT_TOUCH = 2;
     public const int MA_NOACTIVATE = 3;
     public const int PA_NOACTIVATE = MA_NOACTIVATE;
 
@@ -217,6 +224,10 @@ internal static partial class NativeMethods
         int bufferSize,
         uint flags,
         nint hkl);
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool GetPointerType(uint pointerId, out int pointerType);
 
     [DllImport("user32.dll", EntryPoint = "MapVirtualKeyExW")]
     public static extern uint MapVirtualKeyEx(uint code, uint mapType, nint hkl);

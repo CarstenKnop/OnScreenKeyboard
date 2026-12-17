@@ -31,6 +31,30 @@ public sealed class PredictionEngine
     /// <summary>Corrections for typing errors are only looked for once this many letters are typed.</summary>
     private const int MinLettersForCorrection = 3;
 
+    /// <summary>
+    /// When even the best completion is rarer than this, the input is more likely a typing error than the
+    /// beginning of that word (about the 4 000th most common word of a full dictionary).
+    /// </summary>
+    private const double RareCompletion = 0.35;
+
+    /// <summary>How much more common a correction must be than the best completion to go ahead of it.</summary>
+    private const double PromotionMargin = 0.12;
+
+    /// <summary>At most this many corrections go ahead of the completions.</summary>
+    private const int MaxPromoted = 2;
+
+    /// <summary>Corrections this much rarer than the best one are noise: a full dictionary has a word one letter away from nearly everything.</summary>
+    private const double CorrectionSpread = 0.35;
+
+    /// <summary>Only words rarer than this are ever left out as noise (about the 25 000th of a full dictionary).</summary>
+    private const double RareCorrection = 0.2;
+
+    /// <summary>A word is only put right by itself when the intended one is at least this common ...</summary>
+    private const double AutoCorrectMinStrength = 0.25;
+
+    /// <summary>... and this much more common than the next word it could be.</summary>
+    private const double AutoCorrectMargin = 0.08;
+
     private readonly WordIndex _index;
     private readonly CultureInfo _culture;
     private readonly KeyFolder _folder;
@@ -78,6 +102,9 @@ public sealed class PredictionEngine
 
     private enum Band
     {
+        /// <summary>Corrections so much more common than every completion that they come first.</summary>
+        Promoted,
+
         /// <summary>Words that start with what was typed.</summary>
         Completion,
 
@@ -97,7 +124,9 @@ public sealed class PredictionEngine
     /// </returns>
     /// <remarks>
     /// <para>
-    /// Completions (and learned words) that start with the typed characters come first, most likely first.
+    /// Completions (and learned words) that start with the typed characters come first, most likely first; only
+    /// when all of them are rare words may up to two corrections that are clearly more common precede them
+    /// (<c>frodi</c> offers <c>fordi</c> before <c>frodig</c>).
     /// When they do not fill the list it is topped up with corrections: for Danish, the words the input spells
     /// when <c>ae</c>, <c>oe</c>, <c>aa</c> are read as <c>æ</c>, <c>ø</c>, <c>å</c> and the completions of that
     /// reading; and, once three letters are typed, words one typing error away from the input (one character
@@ -136,23 +165,48 @@ public sealed class PredictionEngine
         var results = new List<Suggestion>(Math.Min(max, 8));
 
         _readings.Clear();
-        ResetWorkingStorage();
-        AddPrefixMatches(key);
-        Fill(results, max, typed, casing, Band.Completion);
-
-        if (results.Count < max && _readsDanishDigraphs)
+        if (_readsDanishDigraphs)
         {
             DanishDigraphs.Expand(key, _readings);
-            if (_readings.Count > 0)
+        }
+
+        bool searchErrors = CountLetters(typed) >= MinLettersForCorrection;
+
+        ResetWorkingStorage();
+        AddPrefixMatches(key);
+        double best = StrongestQueued();
+        if (best is > 0.0 and < RareCompletion && (searchErrors || _readings.Count > 0))
+        {
+            ResetWorkingStorage();
+            foreach (string reading in _readings)
+            {
+                AddExactMatches(reading);
+            }
+
+            // What the input spells with ae, oe, aa read as Danish letters goes before guesses at a typing error.
+            if (searchErrors && StrongestQueued() < best + PromotionMargin)
             {
                 ResetWorkingStorage();
-                foreach (string reading in _readings)
-                {
-                    AddExactMatches(reading);
-                }
-
-                Fill(results, max, typed, casing, Band.Transliteration);
+                AddOneEditAway(key);
             }
+
+            Fill(results, Math.Min(max, MaxPromoted), typed, casing, Band.Promoted, best + PromotionMargin);
+
+            ResetWorkingStorage();
+            AddPrefixMatches(key);
+        }
+
+        Fill(results, max, typed, casing, Band.Completion);
+
+        if (results.Count < max && _readings.Count > 0)
+        {
+            ResetWorkingStorage();
+            foreach (string reading in _readings)
+            {
+                AddExactMatches(reading);
+            }
+
+            Fill(results, max, typed, casing, Band.Transliteration);
         }
 
         if (results.Count < max)
@@ -163,20 +217,222 @@ public sealed class PredictionEngine
                 AddPrefixMatches(reading);
             }
 
-            if (CountLetters(typed) >= MinLettersForCorrection)
+            if (searchErrors)
             {
                 AddOneEditAway(key);
             }
 
-            Fill(results, max, typed, casing, Band.Correction);
+            Fill(results, max, typed, casing, Band.Correction, Math.Min(StrongestQueued() - CorrectionSpread, RareCorrection));
         }
 
         return results.Count > 0 ? results : [];
     }
 
+    /// <summary>Says whether a word is spelled as the word list or the user's own words have it, ignoring casing.</summary>
+    /// <param name="word">The word as typed.</param>
+    /// <returns><see langword="true"/> when the word is known. A genitive s after a known Danish word counts as known.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is null.</exception>
+    public bool Knows(string word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+
+        string text = WordKey.Normalize(word.Trim()).Replace(WordKey.TypographicApostrophe, '\'');
+        if (text.Length == 0 || text.Length > WordKey.MaxLength)
+        {
+            return false;
+        }
+
+        Span<char> keyBuffer = stackalloc char[WordKey.MaxLength];
+        ReadOnlySpan<char> key = _folder.Fold(text, keyBuffer);
+        if (KnowsKey(key))
+        {
+            return true;
+        }
+
+        if (key.EndsWith("'s"))
+        {
+            return KnowsKey(key[..^2]);
+        }
+
+        if (!_readsDanishDigraphs)
+        {
+            return false;
+        }
+
+        return (key.Length > 3 && key[^1] == 's' && KnowsKey(key[..^1])) || IsCompound(key);
+    }
+
     /// <summary>
-    /// Records that the user typed or accepted a word, so that it ranks higher for the rest of the session.
-    /// Words that are not in the word list are added to the suggestions; nothing is written to disk.
+    /// Danish joins words freely ("havelågenøgle"), so no list has them all: two known words of some length, perhaps
+    /// with an s or e between them, make a word too.
+    /// </summary>
+    private bool IsCompound(ReadOnlySpan<char> key)
+    {
+        const int MinPart = 4;
+        for (int split = MinPart; split <= key.Length - MinPart; split++)
+        {
+            ReadOnlySpan<char> second = key[split..];
+            if (!IsUsedWord(second) && !(second[^1] == 's' && second.Length > MinPart && IsUsedWord(second[..^1])))
+            {
+                continue;
+            }
+
+            ReadOnlySpan<char> first = key[..split];
+            if (IsUsedWord(first) || (first.Length > MinPart && first[^1] is 's' or 'e' && IsUsedWord(first[..^1])))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>A word of the list that is not among its rarest.</summary>
+    private bool IsUsedWord(ReadOnlySpan<char> key)
+    {
+        (int start, int end) = _index.ExactRange(key);
+        return end > start && _index.Frequency(_index.MostFrequent(start, end)) > 0.1;
+    }
+
+    /// <summary>
+    /// The word that was surely meant by <paramref name="word"/>, for putting a finished word right without asking;
+    /// null when the word is known or it is not clear which word was meant.
+    /// </summary>
+    /// <param name="word">A finished word as typed.</param>
+    /// <returns>
+    /// A known word in its own casing when only the casing is wrong (<c>danmark</c>, <c>i</c>); otherwise the word
+    /// one typing error away, or spelled with ae, oe, aa for æ, ø, å, if it is common and clearly the most likely
+    /// one. Words with a capital after the first letter and short words are left alone.
+    /// </returns>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is null.</exception>
+    public string? AutoCorrect(string word)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+
+        string typed = WordKey.Normalize(word.Trim()).Replace(WordKey.TypographicApostrophe, '\'');
+        if (typed.Length is 0 or > WordKey.MaxLength || CountUpperCase(typed.AsSpan(1)) > 0)
+        {
+            return null;
+        }
+
+        Span<char> keyBuffer = stackalloc char[WordKey.MaxLength];
+        Span<char> caseBuffer = stackalloc char[WordKey.MaxLength + 1];
+        ReadOnlySpan<char> key = _folder.Fold(typed, keyBuffer);
+        Casing casing = CasingOf(typed);
+
+        (int start, int end) = _index.ExactRange(key);
+        if (end > start)
+        {
+            // In the list, perhaps with capitals only: "danmark" is Danmark, but "bo" is a word beside Bo.
+            int common = _index.MostFrequent(start, end);
+            for (int entry = start; entry < end; entry++)
+            {
+                if (CountUpperCase(_index.Word(entry)) == 0)
+                {
+                    return null;
+                }
+            }
+
+            ReadOnlySpan<char> cased = _index.Word(common);
+            return casing == Casing.Dictionary && !cased.SequenceEqual(typed) ? cased.ToString() : null;
+        }
+
+        if (Knows(typed))
+        {
+            return null;
+        }
+
+        _readings.Clear();
+        ResetWorkingStorage();
+        if (_readsDanishDigraphs)
+        {
+            DanishDigraphs.Expand(key, _readings);
+            foreach (string reading in _readings)
+            {
+                AddExactMatches(reading);
+            }
+        }
+
+        // A word written with ae, oe or aa that becomes a known word is no guess.
+        bool spelledOut = _candidates.Count > 0;
+        if (!spelledOut)
+        {
+            if (CountLetters(typed) < MinLettersForCorrection)
+            {
+                return null;
+            }
+
+            AddOneEditAway(key);
+        }
+
+        if (_candidates.Count == 0)
+        {
+            return null;
+        }
+
+        _candidates.Sort(Candidate.StrongestFirst);
+        Candidate best = _candidates[0];
+        ReadOnlySpan<char> meant = best.Entry >= 0 ? _index.Word(best.Entry) : best.Text.AsSpan();
+        if (!spelledOut)
+        {
+            if (best.Strength < AutoCorrectMinStrength)
+            {
+                return null;
+            }
+
+            foreach (Candidate other in _candidates)
+            {
+                // The same word in another casing is no rival.
+                ReadOnlySpan<char> rival = other.Entry >= 0 ? _index.Word(other.Entry) : other.Text.AsSpan();
+                if (!rival.Equals(meant, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (best.Strength - other.Strength < AutoCorrectMargin)
+                    {
+                        return null;
+                    }
+
+                    break;
+                }
+            }
+        }
+
+        return ApplyCasing(meant, casing, caseBuffer).ToString();
+    }
+
+    /// <summary>The words learned so far with how often each was used, so that they can be saved; see <see cref="Restore"/>.</summary>
+    public IReadOnlyList<(string Word, int Uses)> LearnedWords => [.. _learned.Select(learned => (learned.Text, learned.Uses))];
+
+    /// <summary>Puts back a word learned in an earlier session (see <see cref="LearnedWords"/>).</summary>
+    /// <param name="word">The word; ignored like in <see cref="Learn"/> when it is no word.</param>
+    /// <param name="uses">How often it was used; values below 1 are ignored.</param>
+    /// <exception cref="ArgumentNullException"><paramref name="word"/> is null.</exception>
+    public void Restore(string word, int uses)
+    {
+        ArgumentNullException.ThrowIfNull(word);
+        if (uses < 1)
+        {
+            return;
+        }
+
+        Learn(word);
+
+        Span<char> keyBuffer = stackalloc char[WordKey.MaxLength];
+        string text = WordKey.Normalize(word.Trim());
+        if (text.Length is > 0 and <= WordKey.MaxLength)
+        {
+            ReadOnlySpan<char> key = _folder.Fold(text, keyBuffer);
+            int position = LearnedLowerBound(key);
+            if (position < _learned.Count && key.SequenceEqual(_learned[position].Key))
+            {
+                LearnedWord known = _learned[position];
+                known.Uses = (int)Math.Min(int.MaxValue - 1L, known.Uses - 1L + uses);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Records that the user typed or accepted a word, so that it ranks higher from now on. Words that are not in
+    /// the word list are added to the suggestions. The engine itself writes nothing to disk; see <see cref="LearnedWords"/>.
     /// </summary>
     /// <param name="word">
     /// The word as it was typed. Surrounding white space is ignored, as are words without any letter and words
@@ -306,10 +562,30 @@ public sealed class PredictionEngine
 
     private static double ScoreIn(Band band, double strength) => band switch
     {
-        Band.Completion => 1.0 + strength,
+        Band.Promoted or Band.Completion => 1.0 + strength,
         Band.Transliteration => 0.5 + (0.5 * strength / (1.0 + strength)),
         _ => 0.5 * strength / (1.0 + strength),
     };
+
+    private bool KnowsKey(ReadOnlySpan<char> key)
+    {
+        (int start, int end) = _index.ExactRange(key);
+        int position = LearnedLowerBound(key);
+        return end > start || (position < _learned.Count && key.SequenceEqual(_learned[position].Key));
+    }
+
+    /// <summary>The strength of the best word queued by the Add methods; 0 when there is none.</summary>
+    private double StrongestQueued()
+    {
+        int entry = NextOnFrontier();
+        double strongest = entry >= 0 ? _index.Frequency(entry) : 0.0;
+        foreach (Candidate candidate in _candidates)
+        {
+            strongest = Math.Max(strongest, candidate.Strength);
+        }
+
+        return strongest;
+    }
 
     private void ResetWorkingStorage()
     {
@@ -393,9 +669,10 @@ public sealed class PredictionEngine
     /// <summary>
     /// Appends suggestions to <paramref name="results"/> until it holds <paramref name="max"/> or the queued
     /// material runs out, taking the stronger of the next listed candidate and the next entry on the frontier
-    /// each time. Words that come out identical to the input or to an earlier suggestion are dropped.
+    /// each time. Words that come out identical to the input or to an earlier suggestion are dropped, and words
+    /// weaker than <paramref name="atLeast"/> are left out.
     /// </summary>
-    private void Fill(List<Suggestion> results, int max, ReadOnlySpan<char> typed, Casing casing, Band band)
+    private void Fill(List<Suggestion> results, int max, ReadOnlySpan<char> typed, Casing casing, Band band, double atLeast = double.MinValue)
     {
         _candidates.Sort(Candidate.StrongestFirst);
         int listed = 0;
@@ -434,6 +711,11 @@ public sealed class PredictionEngine
                 word = _index.Word(entry);
                 strength = _index.Frequency(entry);
                 isLearned = false;
+            }
+
+            if (strength < atLeast)
+            {
+                return;
             }
 
             ReadOnlySpan<char> text = ApplyCasing(word, casing, buffer);
@@ -553,7 +835,7 @@ public sealed class PredictionEngine
         };
     }
 
-    /// <summary>A word the user has typed or accepted this session.</summary>
+    /// <summary>A word the user has typed or accepted.</summary>
     /// <param name="key">The lookup key.</param>
     /// <param name="text">The word as it was learned; only used when the word is not in the dictionary.</param>
     /// <param name="start">First dictionary entry with this key.</param>

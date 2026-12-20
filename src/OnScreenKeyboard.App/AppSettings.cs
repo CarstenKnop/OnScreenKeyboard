@@ -125,6 +125,13 @@ internal sealed class AppSettings
 
     public double PointerSpeed { get; set; } = 1.0;
 
+    /// <summary>
+    /// The mouse pad works as a Windows touchpad: the keyboard tells Windows where the fingers are, and Windows
+    /// moves the pointer, clicks and scrolls as it does for the touchpad of a laptop, with the touchpad settings
+    /// of Windows. Off, or where Windows cannot do it, the keyboard moves the pointer itself.
+    /// </summary>
+    public bool TouchpadByWindows { get; set; } = true;
+
     /// <summary>Height of the keys in the two bottom placements, as a share of the normal height.</summary>
     public double KeySize { get; set; } = 1.0;
 

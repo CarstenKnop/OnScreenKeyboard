@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using OnScreenKeyboard.Core.Engine;
 using OnScreenKeyboard.Core.Layout;
+using OnScreenKeyboard.Touchpad;
 using static OnScreenKeyboard.App.Native.NativeMethods;
 
 namespace OnScreenKeyboard.App.Native;
@@ -227,12 +228,27 @@ internal sealed class InputSender : IKeySink
         }
     }
 
+    /// <summary>
+    /// Moves the pointer by mouse counts. Windows applies the user's mouse speed and "enhance pointer precision"
+    /// to them, so the pointer does not travel exactly that far: use <see cref="MouseMoveTo"/> to place it.
+    /// </summary>
     public void MouseMove(int dx, int dy)
     {
         if (dx != 0 || dy != 0)
         {
             SendMouse(MOUSEEVENTF_MOVE, dx, dy, 0);
         }
+    }
+
+    /// <summary>
+    /// Moves the pointer to a pixel of the virtual desktop, as mouse input (so windows see the movement and a
+    /// pointer hidden by touch shows again). Windows does not change an absolute movement by the mouse speed.
+    /// </summary>
+    public void MouseMoveTo(int x, int y)
+    {
+        int nx = PadGeometry.ToAbsolute(x, GetSystemMetrics(SM_XVIRTUALSCREEN), GetSystemMetrics(SM_CXVIRTUALSCREEN));
+        int ny = PadGeometry.ToAbsolute(y, GetSystemMetrics(SM_YVIRTUALSCREEN), GetSystemMetrics(SM_CYVIRTUALSCREEN));
+        SendMouse(MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK, nx, ny, 0);
     }
 
     /// <summary>Presses or releases a mouse button (one MOUSEEVENTF_*DOWN or *UP flag).</summary>

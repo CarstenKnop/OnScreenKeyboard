@@ -71,6 +71,24 @@ internal static class WindowInterop
         }
     }
 
+    /// <summary>
+    /// Keeps the mouse pointer showing while a finger touches the window (or lets touch hide it again, Windows'
+    /// default). Windows normally hides the pointer at every touch; a finger resting on the mouse pad would hide it
+    /// until the pad next moves it, and a moving finger made it flicker.
+    /// </summary>
+    public static void KeepPointerOnTouch(nint hwnd, bool keep)
+    {
+        if (keep)
+        {
+            int on = 1;
+            SetWindowFeedbackSetting(hwnd, FEEDBACK_KEEP_POINTER, 0, sizeof(int), ref on);
+        }
+        else
+        {
+            ResetWindowFeedbackSetting(hwnd, FEEDBACK_KEEP_POINTER, 0, 0, 0);
+        }
+    }
+
     /// <summary>Asks Windows 11 for rounded corners on a borderless window. Ignored on Windows 10.</summary>
     public static void RoundCorners(nint hwnd)
     {

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Runtime.InteropServices;
 using static TouchTest.NativeMethods;
@@ -26,6 +27,9 @@ internal sealed class Session(
 
     /// <summary>Characters that arrive later than this after a lift (or slide) count as typed after it.</summary>
     public const int LateGraceMs = 150;
+
+    /// <summary>The time between two frames of <see cref="Glide"/>: a touch screen reports a finger about 120 times a second.</summary>
+    public const int GlideFrameMs = 8;
 
     private const int QuietMs = 150;
     private const int StateTimeoutMs = 1500;
@@ -144,6 +148,90 @@ internal sealed class Session(
 
     /// <summary>Lifts a contact.</summary>
     public void Lift(int contact) => input.Up(contact);
+
+    /// <summary>
+    /// For the report of a tap that did nothing: where the key or control is, which window is at its middle now
+    /// and which window is in the foreground (class and program, never a title).
+    /// </summary>
+    public string WhereIs(string id)
+    {
+        if (State().Find(id) is not { } rect)
+        {
+            return $"\"{id}\" is not on the keyboard";
+        }
+
+        return $"{id} is at {rect}; the window there is {Display.Window(WindowAt(rect.CenterX, rect.CenterY))}; the foreground window is {Display.Window(GetForegroundWindow())}";
+    }
+
+    /// <summary>
+    /// Moves contacts that are down along straight lines the way a touch screen reports fingers: one frame every
+    /// <see cref="GlideFrameMs"/> in which every contact is where a finger at an even speed would be by then, and
+    /// no frame in between. (Windows' touchpad logic works out how fast a finger is from the time between two
+    /// frames; a step that follows a refresh frame within a millisecond looks like a very fast finger.) Every
+    /// point passes the same guard as a press. <paramref name="each"/> runs after every frame; when it returns
+    /// false the glide ends where it is, and so does the result.
+    /// </summary>
+    public bool Glide(KeyboardState state, string what, int durationMs, Func<bool>? each, params (int Contact, int FromX, int FromY, int ToX, int ToY)[] paths)
+    {
+        var moves = new (int Contact, int X, int Y)[paths.Length];
+        long start = Stopwatch.GetTimestamp();
+        long last = start;
+        input.Stroking = true;
+        try
+        {
+            double part;
+            do
+            {
+                WaitUntil(last, GlideFrameMs);
+                last = Stopwatch.GetTimestamp();
+                part = Math.Min(1.0, Stopwatch.GetElapsedTime(start, last).TotalMilliseconds / Math.Max(1, durationMs));
+                for (int i = 0; i < paths.Length; i++)
+                {
+                    (int contact, int fromX, int fromY, int toX, int toY) = paths[i];
+                    int x = fromX + (int)Math.Round((toX - fromX) * part);
+                    int y = fromY + (int)Math.Round((toY - fromY) * part);
+                    Guard(x, y, state, what);
+                    moves[i] = (contact, x, y);
+                }
+
+                input.MoveAll(moves);
+                if (each != null && !each())
+                {
+                    return false;
+                }
+            }
+            while (part < 1.0);
+        }
+        finally
+        {
+            input.Stroking = false;
+        }
+
+        return true;
+    }
+
+    /// <summary>Waits until so many milliseconds after <paramref name="since"/>, to the millisecond: sleeps while there is time, then spins.</summary>
+    private void WaitUntil(long since, double milliseconds)
+    {
+        while (true)
+        {
+            double left = milliseconds - Stopwatch.GetElapsedTime(since).TotalMilliseconds;
+            if (left <= 0)
+            {
+                return;
+            }
+
+            clock.ThrowIfStopped();
+            if (left > 2)
+            {
+                Thread.Sleep(1);
+            }
+            else
+            {
+                Thread.SpinWait(40);
+            }
+        }
+    }
 
     /// <summary>Aborts the run (after releasing all input) when the target window is not the foreground window.</summary>
     public void RequireForeground(string moment)

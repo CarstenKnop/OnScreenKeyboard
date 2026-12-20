@@ -50,6 +50,12 @@ internal static partial class NativeMethods
     public const uint MOUSEEVENTF_MIDDLEDOWN = 0x0020;
     public const uint MOUSEEVENTF_MIDDLEUP = 0x0040;
     public const uint MOUSEEVENTF_WHEEL = 0x0800;
+    public const uint MOUSEEVENTF_VIRTUALDESK = 0x4000;
+    public const uint MOUSEEVENTF_ABSOLUTE = 0x8000;
+    public const int SM_XVIRTUALSCREEN = 76;
+    public const int SM_YVIRTUALSCREEN = 77;
+    public const int SM_CXVIRTUALSCREEN = 78;
+    public const int SM_CYVIRTUALSCREEN = 79;
     public const uint MOUSEEVENTF_HWHEEL = 0x1000;
 
     // Virtual keys
@@ -85,6 +91,12 @@ internal static partial class NativeMethods
     public const int FEEDBACK_TOUCH_PRESSANDHOLD = 9;
     public const int FEEDBACK_TOUCH_RIGHTTAP = 10;
     public const int FEEDBACK_GESTURE_PRESSANDTAP = 11;
+
+    /// <summary>
+    /// Not documented: a touch on a window with this set to 1 does not hide the mouse pointer. Windows' own on-screen
+    /// touchpad sets it on its window (VirtualTouchpadUI.dll), so a finger resting on the pad leaves the pointer showing.
+    /// </summary>
+    public const int FEEDBACK_KEEP_POINTER = 13;
 
     // DWM
     public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
@@ -238,6 +250,11 @@ internal static partial class NativeMethods
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetWindowFeedbackSetting(nint hWnd, int feedback, uint flags, uint size, ref int configuration);
+
+    /// <summary>With size 0 and configuration 0 the setting goes back to Windows' default.</summary>
+    [DllImport("user32.dll", EntryPoint = "SetWindowFeedbackSetting")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool ResetWindowFeedbackSetting(nint hWnd, int feedback, uint flags, uint size, nint configuration);
 
     [DllImport("user32.dll")]
     public static extern nint MonitorFromWindow(nint hWnd, uint flags);

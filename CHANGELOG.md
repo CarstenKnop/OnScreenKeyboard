@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.3.2
+
+Mouse pad:
+
+- **Works like a Windows touchpad** (new, on by default). The keyboard now hands the fingers on the pad to Windows as a touchpad, the same way Windows' own on-screen touchpad does, and Windows moves the pointer, clicks and scrolls. The keyboard sends no mouse movement of its own any more, so nothing competes with Windows for the pointer. The touchpad settings in Windows apply. With the setting off, or where Windows does not accept the touchpad, the keyboard moves the pointer itself as before.
+- A keyboard that opened by itself no longer closes under your finger when a click made with the pad leaves the text field. It stays while you use the pad, and closes when you next touch something else on the screen.
+- Hold **Left** or **Right** below the pad and move a finger on the pad to drag.
+- **Save report** on the settings page writes what the pad did in the last minute (finger and pointer positions, never keys or text) to a file, to find a fault that only shows in daily use.
+
+Fixed:
+
+- A tap could count twice, so that a button in the toolbar switched on and off again at once, or a key was typed twice. It happened with a touch screen that Windows had numbered late: one plugged in, or switched on again, after the PC had been running for a long time. The keyboard now asks Windows what a mouse click was made from, instead of going by a device number that has room for 127 devices only.
+- A tap made just after the mouse pad closed could be lost. The pad's touchpad now stays in Windows until the keyboard closes, instead of being taken away and added again each time the pad closes and opens, and the pad is ready at once when it opens again.
+- The pointer flickered while a finger moved on the mouse pad, and vanished while the finger rested on it. Windows hides the pointer at every touch on the screen; while the pad is open the keyboard now tells Windows to leave it showing, as Windows' own on-screen touchpad does.
+
+## 0.3.1
+
+Mouse pad, tested with a real finger on a 13 inch touch screen:
+
+- The pointer no longer leaps away when the finger lifts: a fingertip rolls off the glass as it lifts, and that roll no longer counts as a movement.
+- The pointer moves as far as the pad means it to. Before, Windows' own mouse speed and "Enhance pointer precision" sped every movement up a second time, which made the pointer jumpy.
+- Distances are measured in real millimetres, from the size of the screen. On a small, sharp screen a tap that wobbled a little over a millimetre counted as a movement and did not click.
+- A short tap that slipped a few millimetres still clicks.
+
 ## 0.3.0
 
 New:

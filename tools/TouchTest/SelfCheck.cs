@@ -30,6 +30,7 @@ internal static class SelfCheck
             error == 0,
             error == 0 ? "touch injection is initialised for 2 contacts" : string.Create(CultureInfo.InvariantCulture, $"Win32 error {error}: {new Win32Exception(error).Message}"));
         DescribeDigitizer(report);
+        report.Info("device numbers", PointerDevices.DescribeInjected());
         CheckMonitors(report, options);
         CheckRefreshTimer(report);
         CheckStateParser(report);

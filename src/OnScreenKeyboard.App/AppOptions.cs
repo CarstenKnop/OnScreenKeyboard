@@ -66,6 +66,9 @@ internal sealed class AppOptions
     /// <summary>Placement to start with, overriding the saved setting.</summary>
     public Placement? Placement { get; private set; }
 
+    /// <summary>Who moves the pointer for the mouse pad, overriding the saved setting: true for Windows' touchpad engine, false for the keyboard's own.</summary>
+    public bool? TouchpadByWindows { get; private set; }
+
 #if UIACCESS
     public static AppOptions Parse(string[] args)
     {
@@ -130,6 +133,9 @@ internal sealed class AppOptions
                     break;
                 case "--theme":
                     options.Dark = !string.Equals(Next(), "light", StringComparison.OrdinalIgnoreCase);
+                    break;
+                case "--pad-engine":
+                    options.TouchpadByWindows = !string.Equals(Next(), "own", StringComparison.OrdinalIgnoreCase);
                     break;
                 case "--placement":
                     if (Enum.TryParse(Next(), ignoreCase: true, out Placement placement) && Enum.IsDefined(placement))

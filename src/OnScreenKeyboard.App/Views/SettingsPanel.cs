@@ -21,6 +21,8 @@ internal sealed record SettingsActions(
     Action ClearHeatmap,
     Action ForgetWords,
     Func<bool> HotkeyTaken,
+    Func<string> PadNote,
+    Action SavePadReport,
     (string Name, string Id)[] Languages);
 
 /// <summary>
@@ -164,6 +166,26 @@ internal sealed class SettingsPanel : Grid
             [("Slow", 0.6), ("Normal", 1.0), ("Fast", 1.6)],
             () => _settings.PointerSpeed,
             v => _settings.PointerSpeed = v);
+        Choice(
+            "Works like a Windows touchpad (taps and gestures as set in Windows)",
+            onOff,
+            () => _settings.TouchpadByWindows,
+            v => _settings.TouchpadByWindows = v);
+
+        ButtonRow(
+            "When the mouse pad misbehaves: a report of what it did in the last minute (finger and pointer positions, never keys or text)",
+            Small("Save report", 110, actions.SavePadReport));
+
+        // Shown only when there is something to say: Windows did not take the touchpad, or a report was saved.
+        TextBlock padNote = Ui.Text("", 12, Theme.KeyTextDim);
+        padNote.TextWrapping = TextWrapping.Wrap;
+        padNote.Margin = new Thickness(4, 0, 4, 6);
+        _refreshers.Add(() =>
+        {
+            padNote.Text = actions.PadNote();
+            padNote.Visibility = padNote.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+        });
+        _rows.Children.Add(padNote);
 
         Section("Where I hit the keys", column: 0);
         Choice("Record where I touch the keys (only counts, never from password fields)", onOff, () => _settings.RecordHeatmap, v => _settings.RecordHeatmap = v);

@@ -156,6 +156,14 @@ internal static class Runner
                 $"the app reports failed SendInput calls during this test: failedSends went from {before.FailedSends} to {after.FailedSends}"));
         }
 
+        if (after.Pid == before.Pid && before.FingerCopies >= 0 && after.FingerCopies > before.FingerCopies)
+        {
+            TestContext.Info(string.Create(
+                CultureInfo.InvariantCulture,
+                $"the app ignored {after.FingerCopies - before.FingerCopies} mouse button message(s) as the copy Windows makes of a finger; " +
+                $"WPF alone would have taken {Math.Max(0, after.FingerCopiesWpfMissed - Math.Max(0, before.FingerCopiesWpfMissed))} of them for a mouse click"));
+        }
+
         if (after.Badge.Length > 0)
         {
             TestContext.Info("the keyboard shows the warning " + Display.Quote(after.Badge));
@@ -185,8 +193,14 @@ internal static class Runner
 
         resources.SaveCursor();
         resources.BeginTimerPeriod();
-        IPointerInput input = options.Input == InputMode.Touch ? TouchInjector.Create(maxContacts: 2, holdJitter: 1) : new MouseInjector();
+        IPointerInput input = options.Input == InputMode.Touch
+            ? TouchInjector.Create(maxContacts: 2, holdJitter: 1, options.DeviceNumbersFrom)
+            : new MouseInjector();
         resources.Input = input;
+        if (options.Input == InputMode.Touch)
+        {
+            Console.WriteLine("touch injection: " + PointerDevices.DescribeInjected());
+        }
 
         // The target first, so that the app finds it in the foreground when it starts (and its start is checked too).
         TargetWindow target = TargetWindow.Open(targetRect);
@@ -197,7 +211,7 @@ internal static class Runner
 
         string statePath = Path.Combine(Path.GetTempPath(), "TouchTest", string.Create(CultureInfo.InvariantCulture, $"state-{Environment.ProcessId}.json"));
         Directory.CreateDirectory(Path.GetDirectoryName(statePath)!);
-        KeyboardApp app = KeyboardApp.Start(options.AppPath, bounds, statePath);
+        KeyboardApp app = KeyboardApp.Start(options.AppPath, bounds, statePath, options.PadEngine is { } engine ? ["--pad-engine", engine] : null);
         resources.App = app;
         Console.WriteLine("started " + app.CommandLine);
         KeyboardState first = app.WaitForFirstState(clock);

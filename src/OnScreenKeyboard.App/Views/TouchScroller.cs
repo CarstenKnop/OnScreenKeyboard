@@ -37,7 +37,12 @@ internal sealed class TouchScroller
 
     private readonly ScrollViewer _scroll;
     private readonly bool _horizontal;
-    private readonly Dictionary<TouchDevice, Contact> _contacts = [];
+
+    /// <summary>
+    /// The fingers on the page, by the number of the finger and not by the object WPF has for it: WPF may make
+    /// a new object for a finger while it is down, and the old one never lifts.
+    /// </summary>
+    private readonly Dictionary<int, Contact> _contacts = [];
     private readonly DispatcherTimer _momentumTimer;
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private Contact? _panner;
@@ -138,6 +143,9 @@ internal sealed class TouchScroller
         bool caught = _momentumTimer.IsEnabled && Math.Abs(_velocity) >= VisibleGlideSpeed;
         StopMomentum();
 
+        // A finger comes down once: one still listed under this number will never lift.
+        Forget(e.TouchDevice.Id);
+
         var source = e.OriginalSource as DependencyObject;
         if (FindAbove<ScrollBar>(source, _scroll) is not null)
         {
@@ -158,15 +166,15 @@ internal sealed class TouchScroller
             button = null;
         }
 
-        var contact = new Contact(e.GetTouchPoint(_scroll).Position, button);
-        _contacts[e.TouchDevice] = contact;
+        var contact = new Contact(e.TouchDevice, e.GetTouchPoint(_scroll).Position, button);
+        _contacts[e.TouchDevice.Id] = contact;
         contact.Button?.SetTouchPressed(true);
         e.Handled = true;
     }
 
     private void OnTouchMove(object? sender, TouchEventArgs e)
     {
-        if (!_contacts.TryGetValue(e.TouchDevice, out Contact? contact))
+        if (!_contacts.TryGetValue(e.TouchDevice.Id, out Contact? contact))
         {
             return;
         }
@@ -219,13 +227,19 @@ internal sealed class TouchScroller
 
     private void OnTouchUp(object? sender, TouchEventArgs e)
     {
-        if (!_contacts.Remove(e.TouchDevice, out Contact? contact))
+        if (!_contacts.Remove(e.TouchDevice.Id, out Contact? contact))
         {
             return;
         }
 
         e.Handled = true;
         _scroll.ReleaseTouchCapture(e.TouchDevice);
+        if (!ReferenceEquals(contact.Device, e.TouchDevice))
+        {
+            // The object the finger came down as still holds on to the page.
+            _scroll.ReleaseTouchCapture(contact.Device);
+        }
+
         contact.Button?.SetTouchPressed(false);
 
         if (ReferenceEquals(_panner, contact))
@@ -241,13 +255,30 @@ internal sealed class TouchScroller
 
     private void OnLostTouchCapture(object? sender, TouchEventArgs e)
     {
-        if (_contacts.Remove(e.TouchDevice, out Contact? contact))
+        // Only the object that is listed: one that WPF replaced must not take the finger's new entry with it.
+        if (_contacts.TryGetValue(e.TouchDevice.Id, out Contact? contact) && ReferenceEquals(contact.Device, e.TouchDevice))
+        {
+            _contacts.Remove(e.TouchDevice.Id);
+            contact.Button?.SetTouchPressed(false);
+            if (ReferenceEquals(_panner, contact))
+            {
+                _panner = null;
+            }
+        }
+    }
+
+    /// <summary>Lets go of a finger whose lift will not arrive.</summary>
+    private void Forget(int finger)
+    {
+        if (_contacts.Remove(finger, out Contact? contact))
         {
             contact.Button?.SetTouchPressed(false);
             if (ReferenceEquals(_panner, contact))
             {
                 _panner = null;
             }
+
+            _scroll.ReleaseTouchCapture(contact.Device);
         }
     }
 
@@ -298,9 +329,12 @@ internal sealed class TouchScroller
     }
 
     /// <summary>One finger on the page.</summary>
-    private sealed class Contact(Point start, ITouchClickable? button)
+    private sealed class Contact(TouchDevice device, Point start, ITouchClickable? button)
     {
         private readonly Queue<(double Time, double Position)> _samples = new();
+
+        /// <summary>The object WPF had for the finger when it came down.</summary>
+        public TouchDevice Device { get; } = device;
 
         public Point Start { get; } = start;
 

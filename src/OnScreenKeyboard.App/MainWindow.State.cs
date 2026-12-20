@@ -121,6 +121,15 @@ internal sealed partial class MainWindow
         json.WriteBoolean("suggestions", _settings.ShowSuggestions);
         json.WriteEndObject();
 
+        // Who moves the pointer for the mouse pad: "windows" (its touchpad engine), "windows-preparing" or "own".
+        json.WriteString("padEngine", _touchpadPanel?.Engine ?? "");
+        json.WriteNumber("touches", _touchNumber);
+
+        // Mouse button messages ignored as the copy Windows makes of a finger, and how many of them WPF alone
+        // would have taken for a real mouse click.
+        json.WriteNumber("fingerCopies", _fingerCopies);
+        json.WriteNumber("fingerCopiesWpfMissed", _fingerCopiesWpfMissed);
+
         bool onScreen = _shown && IsVisible;
 
         json.WriteStartArray("keys");

@@ -70,6 +70,10 @@ internal sealed partial class MainWindow : Window
 
     private EmojiPanel? _emojiPanel;
     private TouchpadPanel? _touchpadPanel;
+
+    /// <summary>The last moments of the mouse pad, for the report (see <see cref="SavePadReport"/>).</summary>
+    private readonly PadTrace _padTrace = new();
+    private string _padReportNote = "";
     private SettingsPanel? _settingsPanel;
     private KeyboardLayout _layout;
     private ActivePanel _panel = ActivePanel.Keys;
@@ -81,6 +85,10 @@ internal sealed partial class MainWindow : Window
         _settings = settings;
         _sender = sender;
         _engine = new KeyboardEngine(new EngineSink(this)) { StickyModifiers = settings.StickyModifiers };
+
+        // Before anything can be touched: the keys and buttons ask it about every mouse click.
+        MouseOrigin.Watch();
+        MouseOrigin.Noted = OnMouseButtonNoted;
 
         _layouts = [.. LayoutLoader.LoadDirectory(Path.Combine(AppContext.BaseDirectory, "Layouts")).Select(CompactArrows.Apply)];
         if (_layouts.Count == 0)
@@ -514,6 +522,20 @@ internal sealed partial class MainWindow : Window
                         ClearHeatmap: ClearHeatmap,
                         ForgetWords: ForgetWords,
                         HotkeyTaken: () => HotkeyTaken,
+                        PadNote: () => string.Join(
+                            "\n",
+                            new[]
+                            {
+                                _touchpadPanel is { ByWindows: true, Engine: "own" }
+                                    ? "Windows did not take the keyboard's touchpad on this PC: the keyboard moves the pointer itself."
+                                    : "",
+                                _padReportNote,
+                            }.Where(line => line.Length > 0)),
+                        SavePadReport: () =>
+                        {
+                            _padReportNote = SavePadReport();
+                            _settingsPanel?.Refresh();
+                        },
                         Languages: [.. _layouts.Select(l => (l.Name, l.Id))]));
                     _settingsPanel.Scrolled += RequestStateDump;
                     _settingsPanel.PlacementPicked += forAutomatic => _placementPicked = forAutomatic;
@@ -546,8 +568,17 @@ internal sealed partial class MainWindow : Window
     {
         if (show && _touchpadPanel is null)
         {
-            _touchpadPanel = new TouchpadPanel(_sender, () => WindowInterop.GetBounds(_hwnd)) { Speed = _settings.PointerSpeed };
+            _touchpadPanel = new TouchpadPanel(_sender, () => WindowInterop.GetBounds(_hwnd), _padTrace)
+            {
+                Speed = _settings.PointerSpeed,
+                ByWindows = _options.TouchpadByWindows ?? _settings.TouchpadByWindows,
+            };
             _touchpadPanel.Clicked += _tracker.StartAfresh;
+            _touchpadPanel.EngineChanged += () =>
+            {
+                RequestStateDump();
+                _settingsPanel?.Refresh();
+            };
             _touchpadHost.Child = _touchpadPanel;
             _controls["touchpad:surface"] = _touchpadPanel.Surface;
             _controls["touchpad:left"] = _touchpadPanel.LeftButton;
@@ -635,6 +666,7 @@ internal sealed partial class MainWindow : Window
         if (_touchpadPanel is not null)
         {
             _touchpadPanel.Speed = _settings.PointerSpeed;
+            _touchpadPanel.ByWindows = _options.TouchpadByWindows ?? _settings.TouchpadByWindows;
         }
 
         UpdateBars();
@@ -713,6 +745,13 @@ internal sealed partial class MainWindow : Window
     private void OnWindowClosed()
     {
         ReleaseAllInput();
+        _touchpadPanel?.Close();
+        if (_options is { TestMode: true, DumpStatePath: not null })
+        {
+            // A test run leaves the mouse pad's record next to its state file, for whoever looks into a failure.
+            SavePadReport();
+        }
+
         _repeatTimer.Stop();
         _pollTimer.Stop();
         _autoHideTimer.Stop();

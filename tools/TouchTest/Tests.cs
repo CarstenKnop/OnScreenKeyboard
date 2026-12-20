@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Globalization;
 using static TouchTest.NativeMethods;
 
@@ -75,6 +75,9 @@ internal static class TestCatalog
         new("gaps", "a touch between two blocks of keys types the nearest key; the heatmap counts the touches", false, true, Tests.Gaps),
         new("records", "a new word typed twice and the touch counts are still there after the app was closed and started again", false, true, Tests.Records),
         new("touchpad", "the mouse pad moves the cursor without jumping into the pad; one tap is one injected click", true, false, Tests.Touchpad),
+        new("padcursor", "while a finger strokes the mouse pad and after it lifts, the cursor is never thrown onto the keyboard and never hidden", true, false, Tests.PadCursor),
+        new("padbuttons", "finger 1 holds the pad's Left button while finger 0 strokes the pad: the left mouse button goes down once, the cursor moves with it down, and it comes up once", true, false, Tests.PadButtons),
+        new("padscroll", "two fingers stroke the mouse pad downwards: mouse wheel events arrive, no button is pressed and the cursor stays where it is", true, false, Tests.PadScroll),
         new("panels", "finger drags that start on a button scroll the emoji and settings pages and click nothing; a tap on an emoji types it once and does not scroll", true, false, Tests.Panels),
         new("secondfinger", "finger 0 rests on ShiftLeft while finger 1 taps toggle:numpad: one click; on the emoji page finger 0 rests on an emoji while finger 1 taps another: each typed once", true, false, Tests.SecondFinger),
         new("emojikeys", "Space and Backspace beside the emoji grid: one character per tap, repeat while held, nothing after the lift or after a slide-off", true, false, Tests.EmojiKeys),
@@ -591,6 +594,423 @@ internal static class Tests
         Session.RunAndRestore(
             () => TouchpadDragAndTap(h, t, wasVisible),
             () => RestoreSection(h, "touchpad", "toggle:touchpad", wasVisible));
+    }
+
+    /// <summary>padcursor: the cursor is watched every half millisecond through two strokes on the mouse pad and their lifts.</summary>
+    public static void PadCursor(Session h, TestContext t)
+    {
+        bool wasVisible = h.State().IsVisible("touchpad");
+        Session.RunAndRestore(
+            () => PadCursorStrokes(h, t, wasVisible),
+            () => RestoreSection(h, "touchpad", "toggle:touchpad", wasVisible));
+    }
+
+    /// <summary>padbuttons: the pad's Left button held by one finger while another strokes the pad is a drag.</summary>
+    public static void PadButtons(Session h, TestContext t)
+    {
+        bool wasVisible = h.State().IsVisible("touchpad");
+        Session.RunAndRestore(
+            () => PadButtonDrag(h, t, wasVisible),
+            () => RestoreSection(h, "touchpad", "toggle:touchpad", wasVisible));
+    }
+
+    /// <summary>padscroll: two fingers on the pad turn the mouse wheel and nothing else.</summary>
+    public static void PadScroll(Session h, TestContext t)
+    {
+        bool wasVisible = h.State().IsVisible("touchpad");
+        Session.RunAndRestore(
+            () => PadTwoFingerScroll(h, t, wasVisible),
+            () => RestoreSection(h, "touchpad", "toggle:touchpad", wasVisible));
+    }
+
+    /// <summary>
+    /// Opens the mouse pad if it is closed and waits until it is settled who works the pointer: Windows' touchpad
+    /// engine takes a moment to get ready, and until then a gesture goes to the pad's own engine.
+    /// </summary>
+    private static KeyboardState OpenPad(Session h, bool wasVisible)
+    {
+        long touchesBefore = h.State().Touches;
+        if (!wasVisible)
+        {
+            h.Tap("toggle:touchpad");
+        }
+
+        if (!h.WaitForState(s => s.IsVisible("touchpad") && s.Find("touchpad:surface") != null && s.PadEngine != "windows-preparing", 6000, out KeyboardState opened))
+        {
+            throw new TestFailedException(
+                $"the mouse pad did not open, or Windows' touchpad did not get ready (padEngine \"{opened.PadEngine}\")"
+                + (wasVisible ? string.Empty : "; " + TouchesSeen(touchesBefore, opened.Touches) + "; " + h.WhereIs("toggle:touchpad")));
+        }
+
+        TestContext.Info(opened.PadEngine switch
+        {
+            "windows" => "the pointer is worked by Windows' touchpad engine",
+            "own" => "the pointer is worked by the keyboard's own engine",
+            _ => "the state file does not say who works the pointer",
+        });
+        return opened;
+    }
+
+    /// <summary>What the keyboard's count of touches says about a tap that had no effect.</summary>
+    private static string TouchesSeen(long before, long after) =>
+        before < 0 || after < 0 ? "the state file does not say how many touches the keyboard has seen"
+        : string.Create(CultureInfo.InvariantCulture, $"the keyboard had counted {before} touches before the tap and counts {after} now: the tap {(after > before ? "reached it" : "did not reach it")}");
+
+    /// <summary>
+    /// How many times the finger's way the pointer goes at most. Windows' touchpad logic speeds a stroke up (it
+    /// takes the pad for a touchpad of 5.25 inches per 400 units of screen size, as Windows' own on-screen
+    /// touchpad says, and the faster the finger, the further the pointer); the keyboard's own stays below five times.
+    /// </summary>
+    private static int MostGain(KeyboardState state) => state.PadEngine == "windows" ? 10 : 5;
+
+    /// <summary>
+    /// The finger's way for a stroke that keeps the cursor on the text box: the wanted way, shortened until a
+    /// pointer that goes <paramref name="mostGain"/> times as far from the start still ends on the box, and until
+    /// it fits the pad.
+    /// </summary>
+    private static (int Dx, int Dy) FingerWay(PixelRect box, int startX, int startY, int wantX, int wantY, PixelRect pad, int mostGain)
+    {
+        double roomX = box.X + box.W - 1 - startX;
+        double roomY = box.Y + box.H - 1 - startY;
+        double scale = Math.Min(1.0, Math.Min(roomX / (wantX * (double)mostGain), roomY / (wantY * (double)mostGain)));
+        scale = Math.Min(scale, Math.Min((pad.W - 12) / (double)wantX, (pad.H - 12) / (double)wantY));
+        return (Math.Max(1, (int)(wantX * scale)), Math.Max(1, (int)(wantY * scale)));
+    }
+
+    private static void PadButtonDrag(Session h, TestContext t, bool wasVisible)
+    {
+        KeyboardState state = OpenPad(h, wasVisible);
+        PixelRect surface = state.Find("touchpad:surface") ?? throw new TestFailedException("touchpad:surface is not on the keyboard");
+        PixelRect button = state.Find("touchpad:left") ?? throw new TestFailedException("touchpad:left is not on the keyboard");
+        PixelRect box = h.Target.TextBoxScreenRect();
+
+        // The button goes down on the harness's own text box, and the cursor stays inside it: a short stroke.
+        int startX = box.X + box.W / 4;
+        int startY = box.Y + box.H / 4;
+        h.ParkCursor(startX, startY);
+        PixelRect inner = surface.Inset(Math.Clamp(Math.Min(surface.W, surface.H) / 8, 2, 12));
+        (int dx, int dy) = FingerWay(box, startX, startY, 60, 30, inner, MostGain(state));
+        int fingerX = inner.X + (inner.W - 1 - dx) / 2;
+        int fingerY = inner.Y + (inner.H - 1 - dy) / 2;
+        bool OnBox()
+        {
+            (int cx, int cy) = Session.CursorPosition();
+            return box.Contains(cx, cy);
+        }
+
+        IReadOnlyList<TracedMouseEvent> events;
+        double strokeBegan;
+        double strokeEnded;
+        using (var trace = new CursorTrace())
+        {
+            h.Sleep(150);
+            h.PressAt(button.CenterX, button.CenterY, 1, "touchpad:left (held)", state);
+            try
+            {
+                h.Sleep(200);
+                strokeBegan = trace.Now;
+                h.PressAt(fingerX, fingerY, 0, "touchpad:surface (stroke while touchpad:left is held)", state);
+                try
+                {
+                    h.Sleep(120);
+
+                    // With the button held the cursor drags: the stroke stops at once should it leave the text box.
+                    if (h.Glide(state, "stroking touchpad:surface", 250, OnBox, (0, fingerX, fingerY, fingerX + dx, fingerY + dy)))
+                    {
+                        h.Sleep(250);
+                    }
+                }
+                finally
+                {
+                    h.Lift(0);
+                }
+
+                strokeEnded = trace.Now;
+                h.Sleep(250);
+            }
+            finally
+            {
+                h.Lift(1);
+            }
+
+            h.Sleep(600);
+            events = trace.Events();
+        }
+
+        var downs = events.Where(e => e.Message == 0x0201).ToList();
+        var ups = events.Where(e => e.Message == 0x0202).ToList();
+        int others = events.Count(e => e.Message is >= 0x0203 and <= 0x020E);
+        int fromTouch = events.Count(e => e.FromTouch);
+        t.Check(
+            "mouse buttons while touchpad:left was held and a finger stroked the pad (WH_MOUSE_LL)",
+            downs.Count == 1 && ups.Count == 1 && others == 0,
+            "left down once, left up once, nothing else",
+            string.Create(CultureInfo.InvariantCulture, $"left down {downs.Count} x, left up {ups.Count} x, {others} other button or wheel events"));
+        t.Check("mouse events that Windows made out of the fingers on the pad", fromTouch == 0, "0", Number(fromTouch));
+        if (downs.Count > 0 && ups.Count > 0)
+        {
+            TracedMouseEvent down = downs[0];
+            TracedMouseEvent up = ups[^1];
+            t.Check(
+                "when the button went down and came up",
+                down.Ms < strokeBegan && up.Ms > strokeEnded,
+                "down before the stroke began, up after it ended",
+                string.Create(CultureInfo.InvariantCulture, $"down at {down.Ms:0} ms, stroke {strokeBegan:0} to {strokeEnded:0} ms, up at {up.Ms:0} ms"));
+            t.Check(
+                "where the button went down and came up",
+                box.Contains(down.X, down.Y) && box.Contains(up.X, up.Y),
+                "both on the test window's text box " + box,
+                string.Create(CultureInfo.InvariantCulture, $"down at {down.X},{down.Y}, up at {up.X},{up.Y}"));
+            t.Check(
+                "where the button came up, seen from where it went down",
+                up.X - down.X >= 20 && up.Y - down.Y >= 10,
+                "at least 20 px right and 10 px down: the cursor moved with the button held",
+                string.Create(CultureInfo.InvariantCulture, $"{up.X - down.X} px right, {up.Y - down.Y} px down"));
+        }
+    }
+
+    private static void PadTwoFingerScroll(Session h, TestContext t, bool wasVisible)
+    {
+        KeyboardState state = OpenPad(h, wasVisible);
+        PixelRect surface = state.Find("touchpad:surface") ?? throw new TestFailedException("touchpad:surface is not on the keyboard");
+        PixelRect box = h.Target.TextBoxScreenRect();
+        h.ParkCursor(box.CenterX, box.CenterY);
+        PixelRect inner = surface.Inset(Math.Clamp(Math.Min(surface.W, surface.H) / 8, 2, 12));
+        int gap = Math.Min(200, inner.W - 12);
+        int dy = Math.Min(100, inner.H - 12);
+        int x0 = inner.X + (inner.W - gap) / 2;
+        int x1 = x0 + gap;
+        int y0 = inner.Y + (inner.H - dy) / 2;
+        bool OnBox()
+        {
+            (int cx, int cy) = Session.CursorPosition();
+            return box.Contains(cx, cy);
+        }
+
+        IReadOnlyList<TracedMouseEvent> events;
+        using (var trace = new CursorTrace())
+        {
+            h.Sleep(150);
+            h.PressAt(x0, y0, 0, "touchpad:surface (first of two fingers)", state);
+            try
+            {
+                h.PressAt(x1, y0, 1, "touchpad:surface (second of two fingers)", state);
+                try
+                {
+                    h.Sleep(100);
+
+                    // Two fingers scroll and leave the cursor alone; should it move off the text box all the same, they lift at once.
+                    h.Glide(state, "two fingers stroking touchpad:surface", 300, OnBox, (0, x0, y0, x0, y0 + dy), (1, x1, y0, x1, y0 + dy));
+                    h.Sleep(100);
+                }
+                finally
+                {
+                    h.Lift(1);
+                }
+            }
+            finally
+            {
+                h.Lift(0);
+            }
+
+            // Windows lets a scroll run on for a moment after the fingers lifted.
+            h.Sleep(1500);
+            events = trace.Events();
+        }
+
+        int wheel = events.Count(e => e.Message is 0x020A or 0x020E);
+        int buttons = events.Count(e => e.Message is >= 0x0201 and <= 0x0209);
+        (int endX, int endY) = Session.CursorPosition();
+        t.Check(
+            "mouse wheel events for two fingers stroking the pad 100 px downwards (WH_MOUSE_LL)",
+            wheel >= 1,
+            "at least 1",
+            Number(wheel));
+        t.Check("mouse button events during the scroll", buttons == 0, "0", Number(buttons));
+        t.Check(
+            "the cursor after the scroll",
+            Math.Abs(endX - box.CenterX) <= 3 && Math.Abs(endY - box.CenterY) <= 3,
+            "where it was, " + Display.Point(box.CenterX, box.CenterY),
+            Display.Point(endX, endY));
+    }
+
+    private static void PadCursorStrokes(Session h, TestContext t, bool wasVisible)
+    {
+        KeyboardState state = OpenPad(h, wasVisible);
+        PixelRect surface = state.Find("touchpad:surface") ?? throw new TestFailedException("touchpad:surface is not on the keyboard");
+        PixelRect keyboard = state.Window;
+        PixelRect box = h.Target.TextBoxScreenRect();
+
+        // The cursor has to stay on the harness's own text box: it starts in its upper left part, the first stroke
+        // goes right and down, the second back, and both are short enough for the fastest pointer.
+        int startX = box.X + box.W / 4;
+        int startY = box.Y + box.H / 4;
+        h.ParkCursor(startX, startY);
+        PixelRect inner = surface.Inset(Math.Clamp(Math.Min(surface.W, surface.H) / 8, 2, 12));
+        (int dx, int dy) = FingerWay(box, startX, startY, 160, 80, inner, MostGain(state));
+        int x0 = inner.X + (inner.W - dx) / 2;
+        int y0 = inner.Y + (inner.H - dy) / 2;
+        bool strayed = false;
+        bool OnBox()
+        {
+            (int cx, int cy) = Session.CursorPosition();
+            return box.Contains(cx, cy);
+        }
+
+        var marks = new List<(string Name, double Ms)>();
+        IReadOnlyList<TracedMouseEvent> events;
+        IReadOnlyList<TracedCursor> cursor;
+        double end;
+        using (var trace = new CursorTrace())
+        {
+            h.Sleep(150);
+            for (int stroke = 0; stroke < 2; stroke++)
+            {
+                // Like a real finger: it comes down, rests, strokes, rests, and moves a little as it lifts.
+                bool forward = stroke == 0;
+                int fromX = forward ? x0 : x0 + dx;
+                int fromY = forward ? y0 : y0 + dy;
+                int toX = forward ? x0 + dx : x0;
+                int toY = forward ? y0 + dy : y0;
+                marks.Add(($"down {stroke + 1}", trace.Now));
+                h.PressAt(fromX, fromY, 0, "touchpad:surface (stroke)", state);
+                try
+                {
+                    h.Sleep(250);
+                    if (h.Glide(state, "stroking touchpad:surface", 300, OnBox, (0, fromX, fromY, toX, toY)))
+                    {
+                        h.Sleep(200);
+                        h.Glide(state, "lifting off touchpad:surface", 2 * Session.GlideFrameMs, null, (0, toX, toY, toX + 3, toY + 4));
+                    }
+                    else
+                    {
+                        strayed = true;
+                    }
+                }
+                finally
+                {
+                    marks.Add(($"lift {stroke + 1}", trace.Now));
+                    h.Lift(0);
+                }
+
+                h.Sleep(600);
+                if (strayed)
+                {
+                    break;
+                }
+            }
+
+            end = trace.Now;
+            events = trace.Events();
+            cursor = trace.Cursor();
+        }
+
+        // How long the cursor was on the keyboard, and how long it was not drawn, from the first touch on.
+        double first = marks[0].Ms;
+        double onKeyboardMs = 0;
+        double hiddenMs = 0;
+        int visits = 0;
+        int hides = 0;
+        TracedCursor? firstVisit = null;
+        TracedCursor? firstHide = null;
+        TracedCursor? firstOffBox = null;
+        var landings = marks.Where(m => m.Name.StartsWith("down", StringComparison.Ordinal)).Select(m => m.Ms).ToList();
+        double[] hiddenAfterLanding = new double[landings.Count];
+        for (int i = 0; i < cursor.Count; i++)
+        {
+            TracedCursor c = cursor[i];
+            double from = Math.Max(c.Ms, first);
+            double until = i + 1 < cursor.Count ? cursor[i + 1].Ms : end;
+            if (until <= from)
+            {
+                continue;
+            }
+
+            if (!box.Contains(c.X, c.Y))
+            {
+                firstOffBox ??= c;
+            }
+
+            if (keyboard.Contains(c.X, c.Y))
+            {
+                onKeyboardMs += until - from;
+                visits++;
+                firstVisit ??= c;
+            }
+
+            if (c.Flags != 1)
+            {
+                hiddenMs += until - from;
+                hides++;
+                firstHide ??= c;
+
+                // To the landing it follows; a spell that runs into the next landing is shared out.
+                for (int landing = 0; landing < landings.Count; landing++)
+                {
+                    double begins = landings[landing];
+                    double ends = landing + 1 < landings.Count ? landings[landing + 1] : double.MaxValue;
+                    double shared = Math.Min(until, ends) - Math.Max(from, begins);
+                    if (shared > 0)
+                    {
+                        hiddenAfterLanding[landing] += shared;
+                    }
+                }
+            }
+        }
+
+        var fromTouch = events.Where(e => e.FromTouch).ToList();
+        TracedCursor last = cursor.Count > 0 ? cursor[^1] : default;
+        string Mark(double ms) => string.Join(", ", marks.Select(m => string.Create(CultureInfo.InvariantCulture, $"{m.Name} at {m.Ms:0}"))) + string.Create(CultureInfo.InvariantCulture, $"; first at {ms:0.0} ms");
+
+        t.Check(
+            "mouse events that Windows made out of the finger on the pad (WH_MOUSE_LL, dwExtraInfo 0xFF5157xx)",
+            fromTouch.Count == 0,
+            "0",
+            fromTouch.Count == 0 ? "0" : string.Create(CultureInfo.InvariantCulture, $"{fromTouch.Count} ({Mark(fromTouch[0].Ms)})"));
+        t.Check(
+            "time the cursor spent on the keyboard " + keyboard + ", looked at every half millisecond",
+            visits == 0,
+            "never",
+            visits == 0 ? "never" : string.Create(CultureInfo.InvariantCulture, $"{onKeyboardMs:0.0} ms in {visits} visits ({Mark(firstVisit!.Value.Ms)})"));
+        t.Check(
+            "the cursor through the strokes, seen from the test window",
+            firstOffBox == null && !strayed,
+            "always on its text box " + box,
+            firstOffBox is { } off
+                ? string.Create(CultureInfo.InvariantCulture, $"left it: at {off.X},{off.Y} ({Mark(off.Ms)}){(strayed ? "; the strokes were stopped" : string.Empty)}")
+                : strayed ? "left it; the strokes were stopped" : "always on it");
+        t.Check(
+            "time the cursor was not drawn (GetCursorInfo flags other than CURSOR_SHOWING) after each time the finger landed",
+            hiddenAfterLanding.All(ms => ms <= 60),
+            "at most the 60 ms it takes to show it, each time",
+            string.Join(" and ", hiddenAfterLanding.Select(ms => string.Create(CultureInfo.InvariantCulture, $"{ms:0.0} ms")))
+                + string.Create(CultureInfo.InvariantCulture, $" ({hiddenMs:0.0} ms in {hides} spells in all)")
+                + (firstHide is { } hide ? " (" + Mark(hide.Ms) + ")" : string.Empty));
+        t.Check(
+            "the cursor 600 ms after the last lift",
+            !keyboard.Contains(last.X, last.Y) && last.Flags == 1,
+            "off the keyboard and showing",
+            string.Create(CultureInfo.InvariantCulture, $"at {last.X},{last.Y}, flags {Display.CursorFlags(last.Flags)}"));
+
+        TestContext.Info(string.Create(CultureInfo.InvariantCulture, $"{events.Count} mouse events, {cursor.Count} cursor changes; {Mark(first)}"));
+        foreach (IGrouping<string, TracedMouseEvent> group in events.GroupBy(e => $"msg 0x{e.Message:X4} {(e.FromTouch ? "from touch" : e.Injected ? "injected" : "device")}"))
+        {
+            TestContext.Info(string.Create(CultureInfo.InvariantCulture, $"  {group.Count()} x {group.Key}"));
+        }
+
+        foreach ((string name, double ms) in marks)
+        {
+            TestContext.Info(string.Create(CultureInfo.InvariantCulture, $"  around {name} ({ms:0.0} ms):"));
+            foreach (TracedMouseEvent e in events.Where(e => e.Ms >= ms - 5 && e.Ms <= ms + 120).Take(14))
+            {
+                TestContext.Info("    " + CursorTrace.Describe(e));
+            }
+
+            foreach (TracedCursor c in cursor.Where(c => c.Ms >= ms - 5 && c.Ms <= ms + 120).Take(14))
+            {
+                TestContext.Info(string.Create(CultureInfo.InvariantCulture, $"    {c.Ms,8:0.0} ms  cursor {c.X},{c.Y} flags {c.Flags}{(keyboard.Contains(c.X, c.Y) ? "  ON THE KEYBOARD" : string.Empty)}"));
+            }
+        }
     }
 
     /// <summary>panels: a finger drag scrolls the emoji page and the settings page even when it starts on a button, and clicks nothing.</summary>
@@ -1192,41 +1612,47 @@ internal static class Tests
     {
         if (!wasVisible)
         {
+            long touchesBefore = h.State().Touches;
             h.Tap("toggle:touchpad");
             bool shown = h.WaitForState(s => s.IsVisible("touchpad") && s.Find("touchpad:surface") != null, 3000, out KeyboardState opened);
             t.Check(
                 "toggle:touchpad",
                 shown,
                 "visible.touchpad true and a touchpad:surface control",
-                $"visible.touchpad {Bool(opened.IsVisible("touchpad"))}, touchpad:surface {(opened.Find("touchpad:surface") != null ? "present" : "missing")}");
+                $"visible.touchpad {Bool(opened.IsVisible("touchpad"))}, touchpad:surface {(opened.Find("touchpad:surface") != null ? "present" : "missing")}"
+                + (shown ? string.Empty : "; " + TouchesSeen(touchesBefore, opened.Touches) + "; " + h.WhereIs("toggle:touchpad")));
             if (!shown)
             {
                 return;
             }
         }
 
-        KeyboardState state = h.State();
+        KeyboardState state = OpenPad(h, wasVisible: true);
         PixelRect surface = state.Find("touchpad:surface") ?? throw new TestFailedException("touchpad:surface is not on the keyboard");
         PixelRect box = h.Target.TextBoxScreenRect();
         TestContext.Info($"touchpad:surface {surface}; the cursor starts on the target's text box {box}");
 
-        // The drag: the cursor starts on the harness's own text box; one finger moves 200 px right and 100 px down on the pad.
+        // The drag: the cursor starts on the harness's own text box and has to stay on it. One finger moves right
+        // and down on the pad, 200 px and 100 px at most: as far as the fastest pointer allows.
+        bool byWindows = state.PadEngine == "windows";
         int startX = box.X + box.W / 4;
         int startY = box.Y + box.H / 4;
         h.ParkCursor(startX, startY);
         PixelRect inner = surface.Inset(Math.Clamp(Math.Min(surface.W, surface.H) / 8, 2, 12));
-        int dx = Math.Min(200, inner.W - 1);
-        int dy = Math.Min(100, inner.H - 1);
+        (int dx, int dy) = FingerWay(box, startX, startY, 200, 100, inner, MostGain(state));
         if (dx < 200 || dy < 100)
         {
-            TestContext.Info(string.Create(CultureInfo.InvariantCulture, $"the pad is small: the finger moves {dx} px right and {dy} px down instead of 200 and 100"));
+            TestContext.Info(string.Create(
+                CultureInfo.InvariantCulture,
+                $"the finger moves {dx} px right and {dy} px down instead of 200 and 100: the cursor has to stay on the text box, and the pad is {inner.W} x {inner.H} px"));
         }
 
         int fingerX = inner.X + (inner.W - 1 - dx) / 2;
         int fingerY = inner.Y + (inner.H - 1 - dy) / 2;
         var flagsDuring = new SortedSet<uint>();
         (int X, int Y)? jumped = null;
-        void Sample()
+        (int X, int Y)? strayed = null;
+        bool Sample()
         {
             (int cx, int cy) = Session.CursorPosition();
             flagsDuring.Add(Session.CursorFlags());
@@ -1234,23 +1660,26 @@ internal static class Tests
             {
                 jumped = (cx, cy);
             }
+
+            if (strayed == null && !box.Contains(cx, cy))
+            {
+                strayed = (cx, cy);
+            }
+
+            return strayed == null;
         }
 
         h.PressAt(fingerX, fingerY, 0, "touchpad:surface (start of the drag)", state);
         try
         {
             h.Sleep(40);
-            Sample();
-            const int Steps = 25;
-            for (int step = 1; step <= Steps; step++)
+
+            // Should the cursor leave the text box, the finger lifts at once.
+            if (Sample() && h.Glide(state, "dragging on touchpad:surface", 600, Sample, (0, fingerX, fingerY, fingerX + dx, fingerY + dy)))
             {
-                h.Move(0, fingerX + dx * step / Steps, fingerY + dy * step / Steps, "dragging on touchpad:surface", state);
-                h.Sleep(12);
+                h.Sleep(60);
                 Sample();
             }
-
-            h.Sleep(60);
-            Sample();
         }
         finally
         {
@@ -1265,14 +1694,26 @@ internal static class Tests
             jumped = (endX, endY);
         }
 
+        if (strayed == null && !box.Contains(endX, endY))
+        {
+            strayed = (endX, endY);
+        }
+
         int movedX = endX - startX;
         int movedY = endY - startY;
         double distance = Math.Sqrt(((double)movedX * movedX) + ((double)movedY * movedY));
+        double times = distance / Math.Sqrt(((double)dx * dx) + ((double)dy * dy));
+        (double least, double most) = byWindows ? (1.0, 10.0) : (0.2, 4.5);
         t.Check(
-            string.Create(CultureInfo.InvariantCulture, $"cursor movement for a finger drag of {dx} px right and {dy} px down"),
-            movedX > 0 && movedY > 0 && distance is >= 50 and <= 1000,
-            "right and down, 50 to 1000 px in total",
-            string.Create(CultureInfo.InvariantCulture, $"{movedX} px right, {movedY} px down, {distance:0} px in total"));
+            string.Create(CultureInfo.InvariantCulture, $"cursor movement for a finger drag of {dx} px right and {dy} px down in 0.6 s"),
+            movedX > 0 && movedY > 0 && times >= least && times <= most,
+            string.Create(CultureInfo.InvariantCulture, $"right and down, {least:0.#} to {most:0.#} times as far as the finger"),
+            string.Create(CultureInfo.InvariantCulture, $"{movedX} px right, {movedY} px down, {distance:0} px in total, {times:0.0} times as far"));
+        t.Check(
+            "the cursor during and after the drag, seen from the test window",
+            strayed == null,
+            "always on its text box " + box,
+            strayed is { } gone ? "left it at " + Display.Point(gone.X, gone.Y) + "; the finger was lifted" : "always on it");
         t.Check(
             "cursor position during and after the drag",
             jumped == null,

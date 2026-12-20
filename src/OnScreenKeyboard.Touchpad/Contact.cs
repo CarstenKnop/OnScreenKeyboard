@@ -28,6 +28,9 @@ internal sealed class Contact
         AnchorX = x;
         AnchorY = y;
         AnchorTime = timeMs;
+        LandingX = x;
+        LandingY = y;
+        LandingTime = timeMs;
         Held = true;
         _speedTime = timeMs;
     }
@@ -50,6 +53,21 @@ internal sealed class Contact
     /// <summary>The time, in milliseconds, the hold-back is measured from.</summary>
     public long AnchorTime { get; private set; }
 
+    /// <summary>The horizontal position where the contact landed.</summary>
+    public double LandingX { get; }
+
+    /// <summary>The vertical position where the contact landed.</summary>
+    public double LandingY { get; }
+
+    /// <summary>The time, in milliseconds, the contact landed.</summary>
+    public long LandingTime { get; }
+
+    /// <summary>The farthest the contact has been from where it landed.</summary>
+    public double FarthestFromLanding { get; private set; }
+
+    /// <summary>The smoothed speed as it was before the most recent movement.</summary>
+    public double SpeedBeforeMove { get; private set; }
+
     /// <summary>Whether the movement of this contact is currently held back.</summary>
     public bool Held { get; private set; }
 
@@ -68,6 +86,8 @@ internal sealed class Contact
         _unmeasuredDistance += double.Hypot(x - X, y - Y);
         X = x;
         Y = y;
+        SpeedBeforeMove = Speed;
+        FarthestFromLanding = Math.Max(FarthestFromLanding, double.Hypot(x - LandingX, y - LandingY));
 
         long elapsed = timeMs - _speedTime;
         if (elapsed < 0)
@@ -102,7 +122,9 @@ internal sealed class Contact
     {
         X = x;
         Y = y;
+        FarthestFromLanding = Math.Max(FarthestFromLanding, double.Hypot(x - LandingX, y - LandingY));
         Speed = 0;
+        SpeedBeforeMove = 0;
         _unmeasuredDistance = 0;
         _speedTime = timeMs;
     }

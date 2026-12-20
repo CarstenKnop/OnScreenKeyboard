@@ -36,12 +36,28 @@ internal sealed partial class MainWindow
     /// <summary>How often a keyboard that closes by itself waits again for a finger on it before it closes anyway.</summary>
     private const int MaxAutoHideWaits = 3;
 
+    /// <summary>How long after the focus left text fields a keyboard that opened by itself closes.</summary>
+    private const int AutoHideMs = 450;
+
+    /// <summary>
+    /// The same, counted from a finger that came down on another window (see <see cref="OnTouchedElsewhere"/>):
+    /// long enough for a tap on a text field to end and for its focus to be reported, which keeps the keyboard.
+    /// </summary>
+    private const int AutoHideAfterTouchMs = 1500;
+
+    /// <summary>
+    /// How long after the mouse pad was last used a text field that loses the focus lost it to the pad: a click
+    /// made with the pad takes a moment to arrive (Windows holds the button of a tap for 0.2 s), and the
+    /// application another to move the focus.
+    /// </summary>
+    private const int PadFocusMs = 4000;
+
     /// <summary>The most repeats one tick of the repeat timer sends (see <see cref="OnRepeatTick"/>).</summary>
     private const int MaxRepeatsAtOnce = 4;
 
     private readonly DispatcherTimer _repeatTimer = new(DispatcherPriority.Input);
     private readonly DispatcherTimer _pollTimer = new(DispatcherPriority.Background) { Interval = TimeSpan.FromMilliseconds(150) };
-    private readonly DispatcherTimer _autoHideTimer = new() { Interval = TimeSpan.FromMilliseconds(450) };
+    private readonly DispatcherTimer _autoHideTimer = new() { Interval = TimeSpan.FromMilliseconds(AutoHideMs) };
     private readonly Dictionary<string, Task<LoadedDictionary?>> _dictionaries = new(StringComparer.OrdinalIgnoreCase);
     private ForegroundTracker? _foreground;
     private bool _repeating;
@@ -156,9 +172,22 @@ internal sealed partial class MainWindow
 
     /// <summary>
     /// A finger or pen went down on another window: it may move the caret, so the space after the
-    /// last suggestion no longer goes away before punctuation.
+    /// last suggestion no longer goes away before punctuation. And a keyboard that opened by itself and only
+    /// stayed for the mouse pad (see <see cref="PadInUse"/>) closes now, as it would have when the focus left
+    /// the text field: the user has gone on to something else. A tap on a text field keeps it open.
     /// </summary>
-    public void OnTouchedElsewhere() => _tracker.CancelAutoSpace();
+    public void OnTouchedElsewhere()
+    {
+        _tracker.CancelAutoSpace();
+        if (_shown && _autoShown && _settings.AutoHide && !_textFocused && !EditorInUse && _touchpadPanel?.IsInUse != true)
+        {
+            _touchpadPanel?.Leave();
+            _autoHideWaits = 0;
+            _autoHideTimer.Stop();
+            _autoHideTimer.Interval = TimeSpan.FromMilliseconds(AutoHideAfterTouchMs);
+            _autoHideTimer.Start();
+        }
+    }
 
     /// <summary>Keyboard focus left text fields: a keyboard that opened by itself closes again shortly.</summary>
     public void OnTextFocusLost()
@@ -175,9 +204,22 @@ internal sealed partial class MainWindow
         {
             _autoHideWaits = 0;
             _autoHideTimer.Stop();
-            _autoHideTimer.Start();
+            if (!PadInUse())
+            {
+                _autoHideTimer.Interval = TimeSpan.FromMilliseconds(AutoHideMs);
+                _autoHideTimer.Start();
+            }
         }
     }
+
+    /// <summary>
+    /// True while the mouse pad is used, and for a moment after. A keyboard that opened by itself does not close
+    /// then: the click that took the focus from the text field was made with the pad, and closing would take the
+    /// pad away from under the finger, whose next touch would land on the window behind it and throw the pointer
+    /// there. The keyboard stays until the user closes it, a text field loses the focus another time, or a
+    /// finger comes down on another window (<see cref="OnTouchedElsewhere"/>).
+    /// </summary>
+    private bool PadInUse() => _touchpadPanel?.UsedWithin(PadFocusMs) == true;
 
     /// <summary>Opens the panels asked for on the command line (--show emoji, settings, editor or heatmap).</summary>
     public void ApplyStartupPanels()
@@ -217,7 +259,7 @@ internal sealed partial class MainWindow
         _autoHideTimer.Tick += (_, _) =>
         {
             _autoHideTimer.Stop();
-            if (!_autoShown || _textFocused || EditorInUse)
+            if (!_autoShown || _textFocused || EditorInUse || PadInUse())
             {
                 return;
             }

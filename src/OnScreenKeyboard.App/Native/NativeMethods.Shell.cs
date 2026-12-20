@@ -184,6 +184,7 @@ internal static partial class NativeMethods
     public const int WM_DISPLAYCHANGE = 0x007E;
     public const int SPI_SETWORKAREA = 0x002F;
     public const int MDT_EFFECTIVE_DPI = 0;
+    public const int MDT_RAW_DPI = 2;
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
@@ -191,6 +192,9 @@ internal static partial class NativeMethods
 
     [DllImport("user32.dll")]
     public static extern nint MonitorFromRect(ref RECT rect, uint flags);
+
+    [DllImport("user32.dll")]
+    public static extern int GetSystemMetrics(int index);
 
     [DllImport("shcore.dll")]
     public static extern int GetDpiForMonitor(nint monitor, int dpiType, out uint dpiX, out uint dpiY);

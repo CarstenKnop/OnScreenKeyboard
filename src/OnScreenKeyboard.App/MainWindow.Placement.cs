@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using OnScreenKeyboard.App.Native;
+using OnScreenKeyboard.App.Services;
 using OnScreenKeyboard.App.Views;
 using OnScreenKeyboard.Docking;
 using static OnScreenKeyboard.App.Native.NativeMethods;
@@ -81,6 +82,12 @@ internal sealed partial class MainWindow
 
     /// <summary>The number of the touch of the finger last lifted from the keyboard.</summary>
     private long _liftedTouch;
+
+    /// <summary>How many mouse button messages were ignored as the copy Windows makes of a finger (see <see cref="MouseOrigin"/>).</summary>
+    private long _fingerCopies;
+
+    /// <summary>How many of <see cref="_fingerCopies"/> WPF alone would have taken for a real mouse click.</summary>
+    private long _fingerCopiesWpfMissed;
     private AppBarDock? _dock;
     private Placement _placement;
     private bool _shown;
@@ -165,6 +172,7 @@ internal sealed partial class MainWindow
             ?? (_options.TestMode ? Placement.Floating : automatic ? _settings.AutoPlacement : _settings.ManualPlacement);
 
         _shown = true;
+        _padTrace.Add(PadEvent.Keyboard, 1, automatic ? 1 : 0);
         try
         {
             ShowPanel(ActivePanel.Keys);
@@ -229,6 +237,7 @@ internal sealed partial class MainWindow
 
         // What was typed so far is no longer known: the user may move the caret meanwhile.
         _tracker.StartAfresh();
+        _padTrace.Add(PadEvent.Keyboard, 0, _autoShown ? 1 : 0);
         _shown = false;
         _autoShown = false;
         _steppedBack = false;
@@ -417,11 +426,11 @@ internal sealed partial class MainWindow
     /// <summary>True when a finger left the keyboard a moment ago (less than <see cref="AfterTouchMs"/>).</summary>
     private bool LiftedJustNow() => Environment.TickCount64 - _lastTouchUp < AfterTouchMs;
 
-    /// <summary>True while a finger is on the keyboard, or left it a moment ago.</summary>
+    /// <summary>True while a finger is on the keyboard (the mouse pad included), or left it a moment ago.</summary>
     private bool IsTouched()
     {
         ForgetGoneTouches();
-        return _touches.Count > 0 || LiftedJustNow();
+        return _touches.Count > 0 || LiftedJustNow() || _touchpadPanel?.IsInUse == true;
     }
 
     /// <summary>
@@ -442,6 +451,80 @@ internal sealed partial class MainWindow
         _lateTouches.RemoveWhere(IsGone);
     }
 
+    /// <summary>
+    /// Notes for the mouse pad's report that a finger is on the keyboard beside the pad while the pad is used (or
+    /// was a moment ago): Windows makes mouse input of such a finger, which moves the pointer too. Only that there
+    /// was one, never on which key.
+    /// </summary>
+    private void NotePadNeighbour(bool down, int device)
+    {
+        // A test run notes every finger: a tap that did nothing must be told from one that never arrived.
+        if (_options.TestMode || _touchpadPanel?.UsedWithin(PadNeighbourMs) == true)
+        {
+            _padTrace.Add(PadEvent.KeyTouch, down ? 1 : 0, _touches.Count, device);
+        }
+    }
+
+    /// <summary>
+    /// The finger among <see cref="_touches"/> that this one is, or null when it is not among them. Fingers are told
+    /// apart by their number: WPF may have made a new object for a finger since it came down (it does so for all
+    /// fingers when a touch device it has not seen yet sends its first input), and the old object never lifts.
+    /// </summary>
+    private TouchDevice? KnownTouch(TouchDevice finger)
+    {
+        if (_touches.ContainsKey(finger))
+        {
+            return finger;
+        }
+
+        foreach (TouchDevice known in _touches.Keys)
+        {
+            if (known.Id == finger.Id)
+            {
+                return known;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// Notes for the mouse pad's report what a mouse button message on the keyboard was made from (see
+    /// <see cref="MouseOrigin"/>). A test run notes every one; in daily use only those where WPF's own answer would
+    /// have been the wrong one, which is what the check is there for, and a release that went the way of its press.
+    /// Only the kind of device and its number, never where the click was or on which key.
+    /// </summary>
+    private void OnMouseButtonNoted(MouseButtonNote note)
+    {
+        if (note.Copy)
+        {
+            _fingerCopies++;
+            if (!note.WpfSaysFinger)
+            {
+                _fingerCopiesWpfMissed++;
+            }
+        }
+
+        if (!_options.TestMode && note.Copy == note.WpfSaysFinger && !note.AsItsPress)
+        {
+            return;
+        }
+
+        int sinceTouch = note.AfterTouchMs is { } ms ? Math.Clamp(ms, short.MinValue + 1, short.MaxValue) : PadTrace.NoTouchYet;
+        _padTrace.Add(
+            PadEvent.MouseMessage,
+            (note.Down ? PadTrace.MouseDown : 0)
+                | (note.Copy ? PadTrace.MouseIgnored : 0)
+                | (note.WpfSaysFinger ? PadTrace.MouseWpfFinger : 0)
+                | (note.FingerSeen ? PadTrace.MouseFingerSeen : 0)
+                | (note.Asked ? PadTrace.MouseAsked : 0)
+                | (note.AsItsPress ? PadTrace.MouseAsItsPress : 0),
+            (int)((note.DeviceType & 0xFF) | ((note.OriginId & 0xFF) << 8)) | (sinceTouch << 16),
+            unchecked((int)note.ExtraInformation),
+            note.WpfDevice);
+        RequestStateDump();
+    }
+
     private void InitializePlacement()
     {
         _afterTouchTimer.Tick += (_, _) => RunAfterTouch();
@@ -449,7 +532,16 @@ internal sealed partial class MainWindow
             PreviewTouchDownEvent,
             new EventHandler<TouchEventArgs>((_, e) =>
             {
+                if (KnownTouch(e.TouchDevice) is { } replaced && !ReferenceEquals(replaced, e.TouchDevice))
+                {
+                    // A finger comes down once: the object WPF had for it before is of no use any more.
+                    _touches.Remove(replaced);
+                    _lateTouches.Remove(replaced);
+                }
+
                 _touches[e.TouchDevice] = ++_touchNumber;
+                NotePadNeighbour(down: true, e.TouchDevice.Id);
+                RequestStateDump();
                 if (_afterTouch is not null)
                 {
                     _lateTouches.Add(e.TouchDevice);
@@ -461,9 +553,11 @@ internal sealed partial class MainWindow
             new EventHandler<TouchEventArgs>((_, e) =>
             {
                 _lastTouchUp = Environment.TickCount64;
-                if (_touches.Remove(e.TouchDevice, out long number))
+                if (KnownTouch(e.TouchDevice) is { } known && _touches.Remove(known, out long number))
                 {
                     _liftedTouch = number;
+                    NotePadNeighbour(down: false, e.TouchDevice.Id);
+                    _lateTouches.Remove(known);
                 }
 
                 _lateTouches.Remove(e.TouchDevice);

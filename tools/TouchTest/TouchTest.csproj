@@ -33,6 +33,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The finger recording runs the keyboard's own mouse pad logic (pure arithmetic, no platform calls). -->
+    <ProjectReference Include="..\..\src\OnScreenKeyboard.Touchpad\OnScreenKeyboard.Touchpad.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- UseWPF removes System.IO from the implicit usings; the harness uses it everywhere. -->
     <Using Include="System.IO" />
   </ItemGroup>

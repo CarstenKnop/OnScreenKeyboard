@@ -158,11 +158,19 @@ Flag emoji appear as two letters, because the Windows emoji font has no flags.
 Tap the mouse button in the toolbar to show the pad next to the keys.
 
 - Move one finger to move the pointer.
-- Tap to click; tap with two fingers to right-click. The **Left** and **Right** buttons below the pad click too.
+- Tap to click; tap with two fingers to right-click. The **Left** and **Right** buttons below the pad click too; hold one down and move a finger on the pad to drag.
 - Move two fingers to scroll.
 - To drag, tap, then touch again and move.
 
-The pointer speed is on the settings page.
+A slow finger moves the pointer precisely, a quick stroke takes it across the screen.
+
+**It is a Windows touchpad.** By default the keyboard tells Windows where your fingers are on the pad, and Windows moves the pointer, clicks and scrolls, exactly as it does for its own on-screen touchpad. So the touchpad settings in Windows (Settings > Bluetooth & devices > Touchpad: cursor speed, taps, scroll direction) apply to the pad, together with the pad's own **Pointer speed** on the settings page.
+
+With **Works like a Windows touchpad** switched off on the settings page, the keyboard works out the gestures and moves the pointer itself. It also does so on a PC where Windows does not accept the pad as a touchpad; the settings page says so then. In that case only the pad's own pointer speed applies, and what the fingertip does in the moment it leaves the glass does not move the pointer.
+
+**The keyboard stays while you use the pad.** A keyboard that opened by itself normally closes when you leave the text field. When the click that took you out of the field was made with the pad, it stays open, so that the pad does not vanish under your finger. It closes when you next touch something else on the screen.
+
+**If the pad misbehaves:** Settings > Mouse pad > **Save report** writes what the pad did in the last minute to `%APPDATA%\OnScreenKeyboard\mousepad-report.txt`: where fingers touched the pad, where the pointer was, what the pad did about it, and what kind of device a click on the keyboard came from (a finger, a mouse, a pen). It holds no keys, no text and no window names. Until you tap the button this is kept in memory only.
 
 ## 10. Settings
 
@@ -187,6 +195,8 @@ Tap the gear in the toolbar. On a wide keyboard the settings stand in two column
 | Floating window | **Solid**, Slightly see-through, See-through |
 | **Mouse pad** | |
 | Pointer speed | Slow, **Normal**, Fast |
+| Works like a Windows touchpad (taps and gestures as set in Windows) | **On**, Off |
+| When the mouse pad misbehaves: a report of what it did in the last minute | Save report |
 | **Keys** | |
 | Function keys (F1 to F12) | **On**, Off |
 | Navigation keys (Home, End, Page Up ...) | On, **Off** |
@@ -251,6 +261,7 @@ The keyboard makes no network connections. Everything stays on your PC, separate
 - `settings.json`: your settings.
 - `learned-<language>.txt`: the words you use and how often, so they rank higher. Not from password fields or terminal windows. Switch off **Remember my words** to delete them and save no more.
 - `heatmap.json`: the sums of the [heatmap](#11-heatmap-where-you-hit-the-keys), only if you switched the recording on.
+- `mousepad-report.txt`: what the [mouse pad](#9-mouse-pad) did in the last minute, only if you tapped **Save report**: finger and pointer positions and the kind of device a click came from, never keys or text.
 - `startup.log`: one line for each of the last 200 starts (time, version, the rights the keyboard ran with, your account's ID and the program's path). Never anything you typed.
 - An error log, only if something went wrong.
 

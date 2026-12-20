@@ -27,6 +27,12 @@ namespace OnScreenKeyboard.Touchpad;
 /// <see cref="TouchpadSettings.Acceleration"/>, by <see cref="PointerAcceleration.Gain"/>. Fractions
 /// of a count are carried over to the next movement, so slow movement is not lost.
 /// </para>
+/// <para><b>Lift guard.</b>
+/// The movement of a finger that moves slower than <see cref="TouchpadSettings.LiftGuardSpeed"/> is passed on
+/// <see cref="TouchpadSettings.LiftGuardMs"/> late (on the next contact event or <see cref="Tick"/> after that
+/// time), and movement still waiting when the finger lifts or another finger lands is dropped. A fingertip
+/// rolls off the surface as it lifts; without the guard that roll moves the pointer away from its target.
+/// </para>
 /// <para><b>Taps.</b>
 /// A touch that ends while it is still held back is a tap. One contact gives a left click, two
 /// contacts that overlapped give a right click when the last one lifts (each contact has its own
@@ -97,6 +103,12 @@ public sealed class TouchpadGestureEngine
     private double _moveRemainderX;
     private double _moveRemainderY;
 
+    // Pointer movement of a slow finger that waits for the lift guard, oldest first.
+    private readonly Queue<(long Due, double X, double Y)> _waitingMoves = new();
+
+    // Whether the current touch has moved the pointer, scrolled or pressed a button.
+    private bool _touchActed;
+
     private ScrollAxis _scrollAxis;
     private double _axisNetX;
     private double _axisNetY;
@@ -148,12 +160,12 @@ public sealed class TouchpadGestureEngine
     {
         get
         {
+            long? earliest = _waitingMoves.Count > 0 ? _waitingMoves.Peek().Due : null;
             if (_contacts.Count != 1 && !_tapPossible)
             {
-                return null;
+                return earliest;
             }
 
-            long? earliest = null;
             foreach (Contact contact in _contacts)
             {
                 if (!contact.Held)
@@ -190,6 +202,12 @@ public sealed class TouchpadGestureEngine
         if (!IsUsable(x, y))
         {
             return;
+        }
+
+        if (_contacts.Count > 0)
+        {
+            // Another finger landing shakes the one that was moving the pointer.
+            _waitingMoves.Clear();
         }
 
         Advance(timeMs);
@@ -257,7 +275,7 @@ public sealed class TouchpadGestureEngine
                 }
                 else
                 {
-                    MovePointer(contact, dx, dy);
+                    MovePointer(contact, dx, dy, timeMs);
                 }
 
                 break;
@@ -273,6 +291,7 @@ public sealed class TouchpadGestureEngine
                 }
                 else
                 {
+                    _touchActed = true;
                     Scroll(averageX, averageY);
                 }
 
@@ -298,6 +317,8 @@ public sealed class TouchpadGestureEngine
             return;
         }
 
+        // What the finger did in its last moment on the pad is its lift, not a movement: a lift never moves the pointer.
+        _waitingMoves.Clear();
         Advance(timeMs);
 
         if (IsUsable(x, y))
@@ -307,6 +328,11 @@ public sealed class TouchpadGestureEngine
 
         ReleaseIfTravelled(contact);
         _contacts.Remove(contact);
+
+        if (_contacts.Count == 0 && IsForgivenTap(contact, timeMs))
+        {
+            _tapPossible = true;
+        }
 
         if (ReferenceEquals(_dragContact, contact))
         {
@@ -369,6 +395,8 @@ public sealed class TouchpadGestureEngine
         _lastTapTime = null;
         _moveRemainderX = 0;
         _moveRemainderY = 0;
+        _waitingMoves.Clear();
+        _touchActed = false;
         ResetScroll();
 
         if (wasDragging)
@@ -413,8 +441,10 @@ public sealed class TouchpadGestureEngine
     {
         _touchContacts = 0;
         _tapPossible = true;
+        _touchActed = false;
         _moveRemainderX = 0;
         _moveRemainderY = 0;
+        _waitingMoves.Clear();
 
         long window = Math.Max(0, _settings.DoubleTapWindowMs);
         _dragArmed = _settings.TapToClick
@@ -458,6 +488,7 @@ public sealed class TouchpadGestureEngine
     /// <summary>Ends the hold-back of every contact that has been down longer than a tap may last.</summary>
     private void Advance(long timeMs)
     {
+        EmitDueMoves(timeMs);
         long limit = TapDurationLimit;
         for (int i = 0; i < _contacts.Count; i++)
         {
@@ -493,11 +524,28 @@ public sealed class TouchpadGestureEngine
         if (startDrag)
         {
             _dragContact = contact;
+            _touchActed = true;
             _sink.ButtonDown(MouseButton.Left);
         }
     }
 
-    private void MovePointer(Contact contact, double dx, double dy)
+    /// <summary>
+    /// A short one-finger touch that travelled a little too far for a tap, but lifted before any of that travel
+    /// had moved the pointer: nobody saw it move, so it is the tap it was meant to be.
+    /// </summary>
+    private bool IsForgivenTap(Contact contact, long timeMs)
+    {
+        double slop = _settings.TapMaxTravel > 0 ? _settings.TapMaxTravel : 0;
+        return !_tapPossible
+            && !_touchActed
+            && _touchContacts == 1
+            && _settings.TapForgivenTravel > slop
+            && contact.FarthestFromLanding <= _settings.TapForgivenTravel
+            && timeMs >= contact.LandingTime
+            && timeMs - contact.LandingTime <= TapDurationLimit;
+    }
+
+    private void MovePointer(Contact contact, double dx, double dy, long timeMs)
     {
         double gain = Factor(_settings.Speed);
         if (_settings.Acceleration)
@@ -505,12 +553,57 @@ public sealed class TouchpadGestureEngine
             gain *= PointerAcceleration.Gain(contact.Speed);
         }
 
-        _moveRemainderX += dx * gain;
-        _moveRemainderY += dy * gain;
+        double moveX = dx * gain;
+        double moveY = dy * gain;
+
+        // A slow finger is aiming: its movement waits a moment, and is dropped if the finger lifts first.
+        // Movement behind waiting movement waits too, so nothing overtakes.
+        long guard = Math.Max(0, _settings.LiftGuardMs);
+        bool slow = guard > 0 && !(contact.SpeedBeforeMove >= _settings.LiftGuardSpeed);
+        if (slow || _waitingMoves.Count > 0)
+        {
+            _waitingMoves.Enqueue((slow ? timeMs + guard : timeMs, moveX, moveY));
+            EmitDueMoves(timeMs);
+            return;
+        }
+
+        EmitMove(moveX, moveY);
+    }
+
+    /// <summary>Passes on the waiting pointer movement whose time has come.</summary>
+    private void EmitDueMoves(long timeMs)
+    {
+        if (_waitingMoves.Count == 0)
+        {
+            return;
+        }
+
+        double moveX = 0;
+        double moveY = 0;
+        bool any = false;
+        while (_waitingMoves.Count > 0 && _waitingMoves.Peek().Due <= timeMs)
+        {
+            (_, double x, double y) = _waitingMoves.Dequeue();
+            moveX += x;
+            moveY += y;
+            any = true;
+        }
+
+        if (any)
+        {
+            EmitMove(moveX, moveY);
+        }
+    }
+
+    private void EmitMove(double moveX, double moveY)
+    {
+        _moveRemainderX += moveX;
+        _moveRemainderY += moveY;
         int stepX = TakeWhole(ref _moveRemainderX);
         int stepY = TakeWhole(ref _moveRemainderY);
         if (stepX != 0 || stepY != 0)
         {
+            _touchActed = true;
             _sink.Move(stepX, stepY);
         }
     }

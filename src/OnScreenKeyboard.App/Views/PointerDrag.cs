@@ -61,6 +61,18 @@ internal sealed class PointerDrag
 
     private void OnTouchDown(object? sender, TouchEventArgs e)
     {
+        if (_touch is { } holder && !ReferenceEquals(holder, e.TouchDevice) && holder.Id == e.TouchDevice.Id)
+        {
+            // A finger comes down once: the one that drags is gone and its lift will never arrive (WPF makes
+            // new objects for all fingers when a touch device it has not seen yet sends its first input).
+            _element.ReleaseTouchCapture(holder);
+            if (_touch is not null)
+            {
+                _touch = null;
+                Ended?.Invoke();
+            }
+        }
+
         if (Active || !_canStart(e.OriginalSource))
         {
             return;
@@ -76,7 +88,7 @@ internal sealed class PointerDrag
 
     private void OnTouchMove(object? sender, TouchEventArgs e)
     {
-        if (ReferenceEquals(e.TouchDevice, _touch))
+        if (IsHolder(e.TouchDevice))
         {
             Move(_element.PointToScreen(e.GetTouchPoint(_element).Position));
             e.Handled = true;
@@ -85,27 +97,41 @@ internal sealed class PointerDrag
 
     private void OnTouchUp(object? sender, TouchEventArgs e)
     {
-        if (ReferenceEquals(e.TouchDevice, _touch))
+        if (IsHolder(e.TouchDevice) && _touch is { } holder)
         {
-            _element.ReleaseTouchCapture(e.TouchDevice);
+            // Letting go of the finger ends the drag (see OnLostTouchCapture).
+            _element.ReleaseTouchCapture(holder);
+            if (_touch is not null)
+            {
+                // Nothing was holding on to it any more.
+                _touch = null;
+                Ended?.Invoke();
+            }
+
             e.Handled = true;
         }
     }
 
     private void OnLostTouchCapture(object? sender, TouchEventArgs e)
     {
-        if (ReferenceEquals(e.TouchDevice, _touch))
+        if (IsHolder(e.TouchDevice))
         {
             _touch = null;
             Ended?.Invoke();
         }
     }
 
+    /// <summary>
+    /// True for the finger that drags. Fingers are told apart by their number, not by the object WPF has for
+    /// them: WPF may replace the objects while a finger is down.
+    /// </summary>
+    private bool IsHolder(TouchDevice finger) => _touch is { } holder && holder.Id == finger.Id;
+
     private void OnMouseDown(object? sender, MouseButtonEventArgs e)
     {
         // Fingers arrive as touch events above; their mouse copies are ignored. A pen only ever
-        // arrives as mouse input (with a stylus device of its own), so it is accepted here.
-        if (Active || TouchTap.IsFromTouch(e) || !_canStart(e.OriginalSource))
+        // arrives as mouse input, so it is accepted here.
+        if (Active || MouseOrigin.IsFingerCopy(e) || !_canStart(e.OriginalSource))
         {
             return;
         }

@@ -30,6 +30,18 @@ internal interface IPointerInput : IDisposable
     /// <summary>Moves a contact that is down.</summary>
     void Move(int contact, int x, int y);
 
+    /// <summary>
+    /// Moves several contacts that are down in one frame: a touch screen reports the fingers it measured at the
+    /// same moment together.
+    /// </summary>
+    void MoveAll(ReadOnlySpan<(int Contact, int X, int Y)> moves);
+
+    /// <summary>
+    /// While set, the caller sends the frames of a stroke itself at a steady pace: a contact is then not refreshed
+    /// in between, and not moved back and forth, unless the caller is far behind with its next frame.
+    /// </summary>
+    bool Stroking { get; set; }
+
     /// <summary>Lifts the contact. Does nothing when it is not down (for example because <see cref="ReleaseAll"/> lifted it).</summary>
     void Up(int contact);
 
@@ -42,6 +54,98 @@ internal interface IPointerInput : IDisposable
 /// <param name="Refreshes">Frames sent by the refresh thread to keep resting contacts alive.</param>
 /// <param name="LongestGapMs">The longest time between two frames while a contact was down.</param>
 internal readonly record struct TouchStats(long Frames, long Refreshes, double LongestGapMs);
+
+/// <summary>A touch or pen device as Windows lists it, with the numbers of its contacts.</summary>
+/// <param name="Type">POINTER_DEVICE_TYPE: 1 and 2 pens, 3 a touch screen, 4 a touchpad.</param>
+/// <param name="FirstNumber">The number of the first contact ("cursor id").</param>
+/// <param name="Contacts">How many contacts the device has; their numbers follow the first.</param>
+/// <param name="Product">The device's name; an injected touch device is called VIRTUAL_DIGITIZER.</param>
+internal readonly record struct PointerDevice(uint Type, uint FirstNumber, int Contacts, string Product)
+{
+    /// <summary>True for the device Windows makes for a process that registered for touch injection.</summary>
+    public bool IsInjected => Type == POINTER_DEVICE_TYPE_TOUCH && Product.Contains("VIRTUAL_DIGITIZER", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The number of the last contact.</summary>
+    public long LastNumber => FirstNumber + Math.Max(Contacts, 1) - 1;
+
+    /// <summary>The device in words.</summary>
+    public override string ToString() => string.Create(
+        CultureInfo.InvariantCulture,
+        $"{(IsInjected ? "injected touch" : Type switch { 1 or 2 => "pen", 3 => "touch", 4 => "touchpad", _ => "type " + Type.ToString(CultureInfo.InvariantCulture) })} {FirstNumber}-{LastNumber}");
+}
+
+/// <summary>
+/// The numbers Windows gives the contacts of touch and pen devices ("cursor ids"). Windows counts them up and gives
+/// none a second time until it restarts. With the mouse messages it makes of a finger it passes only the lower 7
+/// bits of the number along, so a program that looks the device up by it finds none, or the wrong one, for a
+/// device whose numbers are beyond 127: the keyboard must tell the mouse copy of such a finger in another way.
+/// </summary>
+internal static class PointerDevices
+{
+    /// <summary>The devices Windows lists now; empty when it lists none or the call fails.</summary>
+    public static unsafe IReadOnlyList<PointerDevice> List()
+    {
+        uint count = 0;
+        if (!GetPointerDevices(ref count, null) || count == 0)
+        {
+            return [];
+        }
+
+        // A few more than counted: a device may arrive between the two calls.
+        var buffer = new POINTER_DEVICE_INFO[count + 4];
+        count = (uint)buffer.Length;
+        fixed (POINTER_DEVICE_INFO* devices = buffer)
+        {
+            if (!GetPointerDevices(ref count, devices))
+            {
+                return [];
+            }
+
+            var list = new List<PointerDevice>();
+            for (int i = 0; i < Math.Min(count, buffer.Length); i++)
+            {
+                var name = new ReadOnlySpan<char>(devices[i].productString, 520);
+                int end = name.IndexOf('\0');
+                list.Add(new PointerDevice(
+                    devices[i].pointerDeviceType,
+                    devices[i].startingCursorId,
+                    devices[i].maxActiveContacts,
+                    new string(end < 0 ? name : name[..end])));
+            }
+
+            return list;
+        }
+    }
+
+    /// <summary>
+    /// The device of the touch this process injects: of the injected touch devices the one with the highest
+    /// numbers (each registration makes a new one, and an older one may still be listed for a moment).
+    /// </summary>
+    public static PointerDevice? Injected()
+    {
+        PointerDevice? newest = null;
+        foreach (PointerDevice device in List())
+        {
+            if (device.IsInjected && (newest is not { } other || device.FirstNumber > other.FirstNumber))
+            {
+                newest = device;
+            }
+        }
+
+        return newest;
+    }
+
+    /// <summary>The numbers of the injected fingers in a sentence, for the log.</summary>
+    public static string DescribeInjected()
+    {
+        string all = string.Join(", ", List().OrderBy(d => d.FirstNumber).Select(d => d.ToString()));
+        return Injected() is { } own
+            ? string.Create(
+                CultureInfo.InvariantCulture,
+                $"the injected fingers have the device numbers {own.FirstNumber}-{own.LastNumber}{(own.LastNumber > 127 ? " (beyond 127: only their lower 7 bits travel with the mouse copy of a tap)" : "")}; devices now: {all}")
+            : "Windows lists no injected touch device; devices now: " + (all.Length > 0 ? all : "none");
+    }
+}
 
 /// <summary>
 /// Real touch input through InitializeTouchInjection and InjectTouchInput, with up to two simultaneous contacts.
@@ -63,6 +167,12 @@ internal sealed class TouchInjector : IPointerInput
     /// <summary>A resting contact gets an UPDATE frame when this much time has passed since the last frame.</summary>
     public const double RefreshIntervalMs = 5;
 
+    /// <summary>
+    /// During a stroke (<see cref="Stroking"/>) the caller's frames keep the contacts alive; a frame is added only
+    /// when the caller is this late, before the system drops the contacts at 15 ms.
+    /// </summary>
+    public const double StrokeRefreshMs = 12;
+
     private const int ContactHalfSize = 2;
 
     private readonly Lock gate = new();
@@ -71,6 +181,7 @@ internal sealed class TouchInjector : IPointerInput
     private readonly ManualResetEventSlim anyDown = new(false);
     private readonly Thread pump;
     private volatile bool stopping;
+    private volatile bool stroking;
     private long lastFrame = Stopwatch.GetTimestamp();
     private int jitterPhase;
     private string? fault;
@@ -130,16 +241,88 @@ internal sealed class TouchInjector : IPointerInput
     /// <summary>
     /// Initialises touch injection and starts the refresh thread.
     /// <paramref name="holdJitter"/> is the number of pixels a resting contact moves back and forth between refresh frames (0 = perfectly still).
+    /// When <paramref name="numbersFrom"/> is given, device numbers are used up first until the injected fingers get
+    /// numbers from that one on (see <see cref="UseUpNumbers"/>); null takes the numbers as they come.
     /// </summary>
-    public static TouchInjector Create(int maxContacts, int holdJitter)
+    public static TouchInjector Create(int maxContacts, int holdJitter, int? numbersFrom = null)
     {
-        int error = Initialize(maxContacts);
+        Register(maxContacts);
+        if (numbersFrom is { } from)
+        {
+            UseUpNumbers(from);
+            Register(maxContacts);
+            if (!WaitForNumbers(from))
+            {
+                throw new RunAbortedException(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"--device-numbers-from {from}: the injected fingers did not get such numbers ({PointerDevices.DescribeInjected()}; nothing was injected)"));
+            }
+        }
+
+        return new TouchInjector(maxContacts, holdJitter);
+    }
+
+    private static void Register(int contacts)
+    {
+        int error = Initialize(contacts);
         if (error != 0)
         {
             throw new RunAbortedException(string.Create(CultureInfo.InvariantCulture, $"InitializeTouchInjection failed with Win32 error {error} ({Explain(error)})"));
         }
+    }
 
-        return new TouchInjector(maxContacts, holdJitter);
+    /// <summary>
+    /// Makes Windows hand out device numbers until the next touch device gets <paramref name="from"/> or more.
+    /// Windows numbers the contacts of every touch and pen device, counting up, and gives no number a second time
+    /// until it restarts; each registration for touch injection takes as many as it asks contacts for. Nothing is
+    /// injected. The numbers stay used up until Windows restarts.
+    /// </summary>
+    private static void UseUpNumbers(int from)
+    {
+        for (int round = 0; round < 64; round++)
+        {
+            if (PointerDevices.Injected() is not { } own)
+            {
+                throw new RunAbortedException("Windows lists no injected touch device after InitializeTouchInjection (nothing was injected)");
+            }
+
+            long next = (long)own.FirstNumber + own.Contacts;
+            if (next >= from)
+            {
+                return;
+            }
+
+            Register((int)Math.Min(MAX_TOUCH_COUNT, from - next));
+            if (!WaitForNumbers(next))
+            {
+                throw new RunAbortedException(string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"the injected touch device did not get new numbers ({PointerDevices.DescribeInjected()}; nothing was injected)"));
+            }
+        }
+
+        throw new RunAbortedException("the device numbers did not rise (nothing was injected)");
+    }
+
+    /// <summary>
+    /// Waits until Windows lists the injected touch device of the last registration, whose numbers start at
+    /// <paramref name="atLeast"/> or above: the new device may be listed a moment after the call. False when it
+    /// does not show within two seconds.
+    /// </summary>
+    private static bool WaitForNumbers(long atLeast)
+    {
+        long started = Stopwatch.GetTimestamp();
+        while (PointerDevices.Injected() is not { } now || now.FirstNumber < atLeast)
+        {
+            if (Stopwatch.GetElapsedTime(started).TotalMilliseconds > 2000)
+            {
+                return false;
+            }
+
+            Thread.Sleep(10);
+        }
+
+        return true;
     }
 
     /// <inheritdoc />
@@ -182,6 +365,45 @@ internal sealed class TouchInjector : IPointerInput
             if (!SendFrame(-1, 0, out int error))
             {
                 Fail("move", contact, error);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public void MoveAll(ReadOnlySpan<(int Contact, int X, int Y)> moves)
+    {
+        lock (gate)
+        {
+            ThrowIfFaulted();
+            foreach ((int contact, int x, int y) in moves)
+            {
+                Contact state = contacts[contact]
+                    ?? throw new RunAbortedException($"touch contact {contact} is no longer down (all input was released)");
+                state.X = x;
+                state.Y = y;
+            }
+
+            if (!SendFrame(-1, 0, out int error))
+            {
+                Fail("move", moves.Length > 0 ? moves[0].Contact : 0, error);
+            }
+        }
+    }
+
+    /// <inheritdoc />
+    public bool Stroking
+    {
+        get => stroking;
+        set
+        {
+            lock (gate)
+            {
+                stroking = value;
+                if (value)
+                {
+                    // The frames of a stroke put every contact exactly where the caller says.
+                    jitterPhase = 0;
+                }
             }
         }
     }
@@ -246,7 +468,7 @@ internal sealed class TouchInjector : IPointerInput
             double due;
             lock (gate)
             {
-                due = RefreshIntervalMs - Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds;
+                due = (stroking ? StrokeRefreshMs : RefreshIntervalMs) - Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds;
             }
 
             if (due > 0)
@@ -262,12 +484,16 @@ internal sealed class TouchInjector : IPointerInput
 
             lock (gate)
             {
-                if (stopping || fault != null || !AnyDown() || Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds < RefreshIntervalMs)
+                if (stopping || fault != null || !AnyDown() || Stopwatch.GetElapsedTime(lastFrame).TotalMilliseconds < (stroking ? StrokeRefreshMs : RefreshIntervalMs))
                 {
                     continue;
                 }
 
-                jitterPhase ^= 1;
+                if (!stroking)
+                {
+                    jitterPhase ^= 1;
+                }
+
                 refreshes++;
                 if (!SendFrame(-1, 0, out int error))
                 {
@@ -473,6 +699,18 @@ internal sealed class MouseInjector : IPointerInput
         RequireSingleContact(contact);
         MoveCursor(x, y);
     }
+
+    /// <inheritdoc />
+    public void MoveAll(ReadOnlySpan<(int Contact, int X, int Y)> moves)
+    {
+        foreach ((int contact, int x, int y) in moves)
+        {
+            Move(contact, x, y);
+        }
+    }
+
+    /// <inheritdoc />
+    public bool Stroking { get; set; }
 
     /// <inheritdoc />
     public void Up(int contact)

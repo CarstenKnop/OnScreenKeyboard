@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Windows.Forms;
 using static TouchTest.NativeMethods;
 
@@ -26,6 +26,13 @@ internal static class Program
 
     private static int Run(string[] args)
     {
+        if (args is ["--finger-record", string recordPath, ..])
+        {
+            // A person touches the screen; nothing is injected.
+            _ = MakePerMonitorDpiAware();
+            return FingerRecord.Run(recordPath);
+        }
+
         Options? options = Options.Parse(args, out string? error);
         if (options == null)
         {

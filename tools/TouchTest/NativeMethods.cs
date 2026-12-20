@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 
 namespace TouchTest;
 
@@ -215,6 +215,32 @@ internal static unsafe partial class NativeMethods
         public POINT pt;
     }
 
+    /// <summary>POINTER_DEVICE_TYPE_TOUCH: a touch screen (1 and 2 are pens, 4 is a touchpad).</summary>
+    internal const uint POINTER_DEVICE_TYPE_TOUCH = 3;
+
+    /// <summary>MAX_TOUCH_COUNT: the most contacts InitializeTouchInjection takes.</summary>
+    internal const int MAX_TOUCH_COUNT = 256;
+
+    /// <summary>A touch or pen device as Windows lists it (POINTER_DEVICE_INFO).</summary>
+    [StructLayout(LayoutKind.Sequential)]
+    internal unsafe struct POINTER_DEVICE_INFO
+    {
+        public uint displayOrientation;
+        public nint device;
+        public uint pointerDeviceType;
+        public nint monitor;
+
+        /// <summary>The number Windows gave the device's first contact ("cursor id"); the others follow it.</summary>
+        public uint startingCursorId;
+        public ushort maxActiveContacts;
+        public fixed char productString[520];
+    }
+
+    /// <summary>Lists the touch and pen devices; with a null buffer it only counts them.</summary>
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static unsafe partial bool GetPointerDevices(ref uint deviceCount, POINTER_DEVICE_INFO* pointerDevices);
+
     [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool InitializeTouchInjection(uint maxCount, uint dwMode);
@@ -266,7 +292,7 @@ internal static unsafe partial class NativeMethods
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool SetCursorPos(int x, int y);
 
-    [LibraryImport("user32.dll")]
+    [LibraryImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool GetCursorInfo(ref CURSORINFO info);
 

@@ -165,7 +165,8 @@ internal sealed class KeyboardView : Canvas
             CaptureTouch(e.TouchDevice);
         }
 
-        // Handled: the touch must not be promoted to a mouse click as well.
+        // Handled: nothing behind the keys takes the finger as well. (Windows still makes a mouse click of the
+        // first finger; OnMouseLeftButtonDown ignores that copy.)
         e.Handled = true;
     }
 
@@ -193,7 +194,7 @@ internal sealed class KeyboardView : Canvas
     protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonDown(e);
-        if (IsTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             return;
         }
@@ -209,7 +210,7 @@ internal sealed class KeyboardView : Canvas
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (!IsTouch(e) && _tracks.ContainsKey(MousePointerId))
+        if (_tracks.ContainsKey(MousePointerId) && !MouseOrigin.IsFingerCopy(e))
         {
             MovePress(MousePointerId, e.GetPosition(this));
         }
@@ -218,7 +219,7 @@ internal sealed class KeyboardView : Canvas
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
-        if (IsTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             return;
         }
@@ -236,10 +237,6 @@ internal sealed class KeyboardView : Canvas
 
     /// <summary>Touch contacts are numbered from 0; shift them so they never collide with the mouse id.</summary>
     private static int TouchId(TouchEventArgs e) => e.TouchDevice.Id + 1;
-
-    /// <summary>True for mouse events that WPF synthesised from a touch contact (pen input is kept).</summary>
-    private static bool IsTouch(MouseEventArgs e) =>
-        e.StylusDevice is { } stylus && (stylus.TabletDevice is null || stylus.TabletDevice.Type == TabletDeviceType.Touch);
 
     private bool BeginPress(int pointerId, Point position)
     {

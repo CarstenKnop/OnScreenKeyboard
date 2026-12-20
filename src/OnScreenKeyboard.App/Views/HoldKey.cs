@@ -109,7 +109,7 @@ internal sealed class HoldKey : Border, IAutomationKey
     {
         base.OnMouseLeftButtonDown(e);
         e.Handled = true;
-        if (TouchTap.IsFromTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             // The finger is already handled as touch.
             return;
@@ -124,7 +124,7 @@ internal sealed class HoldKey : Border, IAutomationKey
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
-        if (_pointers.Contains(MousePointer) && !IsNear(e.GetPosition(this)))
+        if (_pointers.Contains(MousePointer) && !MouseOrigin.IsFingerCopy(e) && !IsNear(e.GetPosition(this)))
         {
             ReleaseMouseCapture();
         }
@@ -133,12 +133,17 @@ internal sealed class HoldKey : Border, IAutomationKey
     protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e)
     {
         base.OnMouseLeftButtonUp(e);
+        e.Handled = true;
+        if (MouseOrigin.IsFingerCopy(e))
+        {
+            // The lift of a finger, which the touch has dealt with: a key held with the mouse stays held.
+            return;
+        }
+
         if (IsMouseCaptured)
         {
             ReleaseMouseCapture();
         }
-
-        e.Handled = true;
     }
 
     protected override void OnLostMouseCapture(MouseEventArgs e)

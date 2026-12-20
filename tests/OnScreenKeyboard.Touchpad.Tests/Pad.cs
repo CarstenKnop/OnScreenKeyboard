@@ -5,8 +5,8 @@ namespace OnScreenKeyboard.Touchpad.Tests;
 /// is so a test can say "move finger 1 four units down".
 /// </summary>
 /// <remarks>
-/// Pointer acceleration is off unless a test turns it on, so that pointer travel can be asserted
-/// to the exact count.
+/// Pointer acceleration and the lift guard are off unless a test turns them on, so that pointer
+/// travel can be asserted to the exact count and at the moment of the movement.
 /// </remarks>
 internal sealed class Pad
 {
@@ -14,7 +14,7 @@ internal sealed class Pad
 
     public Pad(Action<TouchpadSettings>? configure = null)
     {
-        Settings = new TouchpadSettings { Acceleration = false };
+        Settings = new TouchpadSettings { Acceleration = false, LiftGuardMs = 0 };
         configure?.Invoke(Settings);
         Sink = new RecordingSink();
         Engine = new TouchpadGestureEngine(Sink, Settings);

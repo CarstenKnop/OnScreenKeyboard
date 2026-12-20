@@ -13,7 +13,7 @@ A touch keyboard and mouse pad for Windows 11 touch screens, made as a replaceme
 - **Word suggestions** from full offline dictionaries: about 371,000 Danish and 149,000 English words. The dictionary has its own buttons, so you can write English on Danish keys. Words you use rank higher afterwards. None in password fields.
 - **Text editor:** write in a large text box with correction, automatic capitals and undo, then send the text to the field you came from.
 - **Emoji panel** in colour, with categories, skin tones and the emoji you used last.
-- **Mouse pad:** move the pointer, tap to click, two-finger tap to right-click, two-finger scroll, tap-and-move to drag.
+- **Mouse pad:** move the pointer, tap to click, two-finger tap to right-click, two-finger scroll, tap-and-move to drag. Windows sees it as a touchpad, so it behaves like Windows' own on-screen touchpad and follows the touchpad settings in Windows.
 - **Three placements:** on top of the screen, pushing the screen up (like the Windows touch keyboard), or a floating window you can move, resize and make see-through.
 - **Opens by itself when you tap a text field**, and only when you tap right on it, so it does not pop up just because a window put the cursor in a text box. Closes again when you leave the field.
 - **Covers the taskbar** while it is open: the keys sit lower, there is more room above them, and the space bar reaches the edge of the screen. No Windows setting is changed.
@@ -64,7 +64,7 @@ The [user manual](docs/manual.md) explains everything. In short:
 
 ## Build from source
 
-You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). The .NET SDK sends usage data to Microsoft unless you turn it off first:
+You need Windows and the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0). `global.json` keeps the build on that SDK when a newer one is installed as well. The .NET SDK sends usage data to Microsoft unless you turn it off first:
 
 ```powershell
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
@@ -110,6 +110,7 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 | `--heatmap <file>` | In test mode, show the heatmap in this file. |
 | `--editor-text <text>` | With `--show editor`, the text in it. |
 | `--auto-show` | In test mode, still open when a text field is touched. |
+| `--pad-engine windows\|own` | Who moves the pointer for the mouse pad: Windows' touchpad engine or the keyboard's own. |
 | `--dump-state <file>` | Write the keyboard's state as JSON after every change. |
 | `--screenshot <file.png>` | Save a picture of the keyboard and exit (the screenshots above were made this way). |
 

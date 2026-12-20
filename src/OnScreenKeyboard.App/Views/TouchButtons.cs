@@ -62,7 +62,7 @@ internal sealed class TouchButton : Button, ITouchClickable
 
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-        if (TouchTap.IsFromTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             // The finger was handled as touch: the mouse copy of it must not click a second time.
             e.Handled = true;
@@ -74,7 +74,7 @@ internal sealed class TouchButton : Button, ITouchClickable
 
     protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
     {
-        if (TouchTap.IsFromTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             e.Handled = true;
             return;
@@ -127,7 +127,7 @@ internal sealed class TouchToggleButton : ToggleButton, ITouchClickable
 
     protected override void OnPreviewMouseLeftButtonDown(MouseButtonEventArgs e)
     {
-        if (TouchTap.IsFromTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             e.Handled = true;
             return;
@@ -138,7 +138,7 @@ internal sealed class TouchToggleButton : ToggleButton, ITouchClickable
 
     protected override void OnPreviewMouseLeftButtonUp(MouseButtonEventArgs e)
     {
-        if (TouchTap.IsFromTouch(e))
+        if (MouseOrigin.IsFingerCopy(e))
         {
             e.Handled = true;
             return;
@@ -151,8 +151,8 @@ internal sealed class TouchToggleButton : ToggleButton, ITouchClickable
 /// <summary>
 /// The touch behaviour of <see cref="TouchButton"/> and <see cref="TouchToggleButton"/>: pressed
 /// while a finger is on the button, clicked when that finger is lifted over it. The button keeps
-/// the finger (touch capture), so the lift is seen even after the finger slid away; handling the
-/// touch also keeps WPF from turning it into mouse input.
+/// the finger (touch capture), so the lift is seen even after the finger slid away. Windows makes
+/// mouse input of the first finger as well; the buttons ignore that copy (see <see cref="MouseOrigin"/>).
 /// </summary>
 internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Action click)
 {
@@ -161,10 +161,6 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
     /// <summary>True while the finger that holds the button is over it (a lift there clicks).</summary>
     private bool _over;
 
-    /// <summary>True for mouse input that WPF made from a finger.</summary>
-    public static bool IsFromTouch(MouseEventArgs e) =>
-        e.StylusDevice is { } stylus && (stylus.TabletDevice is null || stylus.TabletDevice.Type == TabletDeviceType.Touch);
-
     public void Down(TouchEventArgs e)
     {
         if (e.Handled)
@@ -172,15 +168,26 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
             return;
         }
 
+        // A finger comes down once. One with the number of the finger that holds the button means that the
+        // holder is gone and its lift will never arrive: WPF makes new objects for all fingers when a touch
+        // device it has not seen yet sends its first input, and the old ones stay as they were.
+        TouchDevice finger = e.TouchDevice;
+        bool holderGone = _touch is { } holder && !ReferenceEquals(holder, finger) && holder.Id == finger.Id;
+
         // A second finger on a button that is already held does not start another click. When the
         // finger that holds it has slid off, though, that one would not click: the new finger takes
         // the button over, so its tap is not lost. (The first finger keeps its capture until it lifts,
         // but no longer counts.)
-        if (_touch is not { IsActive: true } || !_over)
+        if (_touch is not { IsActive: true } || !_over || holderGone)
         {
-            _touch = e.TouchDevice;
+            if (holderGone && _touch is { } gone)
+            {
+                button.ReleaseTouchCapture(gone);
+            }
+
+            _touch = finger;
             _over = true;
-            button.CaptureTouch(e.TouchDevice);
+            button.CaptureTouch(finger);
             setPressed(true);
         }
 
@@ -189,7 +196,7 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
 
     public void Move(TouchEventArgs e)
     {
-        if (ReferenceEquals(e.TouchDevice, _touch))
+        if (IsHolder(e.TouchDevice))
         {
             _over = IsOver(e);
             setPressed(_over);
@@ -199,7 +206,7 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
 
     public void Up(TouchEventArgs e)
     {
-        if (!ReferenceEquals(e.TouchDevice, _touch))
+        if (!IsHolder(e.TouchDevice) || _touch is not { } holder)
         {
             return;
         }
@@ -208,6 +215,11 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
         _touch = null;
         setPressed(false);
         button.ReleaseTouchCapture(e.TouchDevice);
+        if (!ReferenceEquals(holder, e.TouchDevice))
+        {
+            button.ReleaseTouchCapture(holder);
+        }
+
         e.Handled = true;
         if (over && button.IsEnabled)
         {
@@ -217,12 +229,18 @@ internal sealed class TouchTap(ButtonBase button, Action<bool> setPressed, Actio
 
     public void Lost(TouchEventArgs e)
     {
-        if (ReferenceEquals(e.TouchDevice, _touch))
+        if (IsHolder(e.TouchDevice))
         {
             _touch = null;
             setPressed(false);
         }
     }
+
+    /// <summary>
+    /// True for the finger that holds the button. Fingers are told apart by their number, not by the object WPF
+    /// has for them: WPF may replace the objects while a finger is down.
+    /// </summary>
+    private bool IsHolder(TouchDevice finger) => _touch is { } holder && holder.Id == finger.Id;
 
     private bool IsOver(TouchEventArgs e)
     {

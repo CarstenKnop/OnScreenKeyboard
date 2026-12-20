@@ -18,6 +18,7 @@ internal sealed class Options
 
         Usage:
           TouchTest [--app <exe>] [--input touch|mouse] [--tests name,name|all] [--bounds X,Y,W,H] [--keep] [--timeout <s>]
+                    [--pad-engine own|windows] [--device-numbers-from <n>]
           TouchTest --installed --tests admin --keys-file <full path> [--dry-run] [--word <letters>] [--timeout <s>]
           TouchTest --installed --tests uipi --keys-file <full path> [--dry-run] [--timeout <s>]
           TouchTest --installed --tests admin --dry-run --app <exe> [--bounds X,Y,W,H] [--keys-file <full path>] [--word <letters>]
@@ -32,6 +33,14 @@ internal sealed class Options
           --bounds X,Y,W,H     the keyboard window in physical pixels (default: 70 % x 40 % of the primary monitor's
                                work area, centred in its lower half); the target window goes in the free band above or below
           --keep               leave the keyboard app running at the end
+          --pad-engine <who>   who works the pointer for the mouse pad: windows (Windows' touchpad engine, as the setting
+                               "Works like a Windows touchpad") or own (the keyboard's own engine); default: the app's default
+          --device-numbers-from <n>
+                               touch only: first use up device numbers until the injected fingers get numbers from n
+                               on (128 to 2000). Windows numbers the contacts of every touch device, counting up, and
+                               passes only the lower 7 bits on with the mouse copy of a tap; a device that arrives
+                               late has numbers beyond 127, and this option makes that state on a freshly started
+                               PC. The numbers stay used up until Windows restarts; nothing else changes
           --timeout <s>        global time limit of the run in seconds (default 180)
           --list               print the tests and exit
           --self-check         inject nothing and open no window: check that touch injection initialises, the structure
@@ -107,6 +116,12 @@ internal sealed class Options
     /// <summary>--keep.</summary>
     public bool Keep { get; private init; }
 
+    /// <summary>--pad-engine: "own" or "windows", or null for the app's default.</summary>
+    public string? PadEngine { get; private init; }
+
+    /// <summary>--device-numbers-from: the lowest device number the injected fingers may get, or null to take them as they come.</summary>
+    public int? DeviceNumbersFrom { get; private init; }
+
     /// <summary>--list.</summary>
     public bool List { get; private init; }
 
@@ -151,6 +166,8 @@ internal sealed class Options
         PixelRect? bounds = null;
         int timeoutSeconds = DefaultTimeoutSeconds;
         bool keep = false;
+        string? padEngine = null;
+        int? deviceNumbersFrom = null;
         bool list = false;
         bool selfCheck = false;
         bool help = false;
@@ -217,6 +234,26 @@ internal sealed class Options
                     }
 
                     break;
+                case "--pad-engine":
+                    string? who = Value();
+                    if (who != null)
+                    {
+                        padEngine = who.ToLowerInvariant() is "own" or "windows"
+                            ? who.ToLowerInvariant()
+                            : Invalid<string?>(ref failure, $"--pad-engine must be own or windows, not \"{who}\"", null);
+                    }
+
+                    break;
+                case "--device-numbers-from":
+                    string? lowest = Value();
+                    if (lowest != null)
+                    {
+                        deviceNumbersFrom = int.TryParse(lowest, NumberStyles.None, CultureInfo.InvariantCulture, out int number) && number is >= 128 and <= 2000
+                            ? number
+                            : Invalid<int?>(ref failure, $"--device-numbers-from must be a number from 128 to 2000, not \"{lowest}\"", null);
+                    }
+
+                    break;
                 case "--keep":
                     keep = true;
                     break;
@@ -272,6 +309,11 @@ internal sealed class Options
                 : dryRun || keysFile != null || word != null ? "--dry-run, --keys-file and --word are used only with --installed" : null;
         }
 
+        if (failure == null && deviceNumbersFrom != null && (installed || input != InputMode.Touch))
+        {
+            failure = "--device-numbers-from is used only for a run of the tests with --input touch";
+        }
+
         IReadOnlyList<TestCase>? tests = failure == null ? (installed ? Array.Empty<TestCase>() : ParseTests(testList, out failure)) : null;
         error = failure;
         if (error != null || tests == null)
@@ -284,6 +326,8 @@ internal sealed class Options
             Input = input,
             Bounds = bounds,
             Keep = keep,
+            PadEngine = padEngine,
+            DeviceNumbersFrom = deviceNumbersFrom,
             List = list,
             SelfCheck = selfCheck,
             Help = help,

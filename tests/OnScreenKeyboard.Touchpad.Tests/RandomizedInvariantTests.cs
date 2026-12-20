@@ -324,7 +324,8 @@ public class RandomizedInvariantTests(ITestOutputHelper output)
                 case Call.Down:
                 case Call.Move:
                 case Call.Tick:
-                    Check(!moved || (call == Call.Move && count == 1), "the pointer moved outside a one-finger movement");
+                    // Movement of a slow finger is passed on a moment later: by the next movement or by a tick.
+                    Check(!moved || ((call is Call.Move or Call.Tick) && count == 1), "the pointer moved without exactly one finger down, or in a landing");
                     Check(!scrolled || (call == Call.Move && count == 2), "scrolling outside a two-finger movement");
                     Check(count < 3 || emitted.Count == 0, "something was emitted with three or more fingers down");
                     Check(!emitted.Contains(LeftUp) && !emitted.Contains(RightDown), "a click or release without a lift");

@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using OnScreenKeyboard.App.Native;
 using OnScreenKeyboard.App.Services;
 using OnScreenKeyboard.App.Views;
 using OnScreenKeyboard.Core.Heatmap;
@@ -29,6 +30,48 @@ internal sealed partial class MainWindow
     /// and then nothing about what is typed is written to disk.
     /// </summary>
     public bool SeesPasswordFields { get; set; }
+
+    /// <summary>How long after the mouse pad was used a finger on the keys is still noted in its report.</summary>
+    private const int PadNeighbourMs = 5000;
+
+    /// <summary>
+    /// Writes what the mouse pad saw and did lately (<see cref="PadTrace"/>) to mousepad-report.txt next to the
+    /// settings, replacing the report before it. Returns what to tell the user. A test run writes it next to its
+    /// state file instead: a test must not touch the user's files.
+    /// </summary>
+    private string SavePadReport()
+    {
+        string? path = !_options.TestMode
+            ? Path.Combine(Path.GetDirectoryName(AppSettings.DefaultPath) ?? ".", "mousepad-report.txt")
+            : _options.DumpStatePath is { } state ? Path.ChangeExtension(state, ".mousepad.txt") : null;
+        if (path is null)
+        {
+            return "A test run without a state file writes no report.";
+        }
+
+        Int32Rect window = WindowInterop.GetBounds(_hwnd);
+        string[] header =
+        [
+            $"OnScreenKeyboard {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)} mouse pad report, written {DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture)}",
+            "Holds where fingers touched the mouse pad, where the pointer was, what the pad did, and what kind of device a mouse click on the keyboard came from. No keys, no text, no window names.",
+            $"keyboard window at {window.X},{window.Y}, {window.Width} x {window.Height} px; placement {_placement}; shown {_shown}; opened by itself {_autoShown}",
+            $"settings: works like a Windows touchpad {_options.TouchpadByWindows ?? _settings.TouchpadByWindows}; pointer speed {_settings.PointerSpeed.ToString(System.Globalization.CultureInfo.InvariantCulture)}; opens by itself {_settings.AutoShow}; closes by itself {_settings.AutoHide}",
+            _touchpadPanel?.Describe() ?? "the mouse pad has not been opened",
+            string.Create(
+                System.Globalization.CultureInfo.InvariantCulture,
+                $"mouse button messages ignored as the copy Windows makes of a finger: {_fingerCopies}; WPF alone would have taken {_fingerCopiesWpfMissed} of them for a mouse click"),
+        ];
+        try
+        {
+            File.WriteAllText(path, _padTrace.Report(header));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or NotSupportedException)
+        {
+            return "The report could not be saved: " + ex.Message;
+        }
+
+        return $"Report saved at {DateTime.Now:HH:mm:ss}: " + (_options.TestMode ? path : "%APPDATA%\\OnScreenKeyboard\\mousepad-report.txt");
+    }
 
     private void InitializeRecords()
     {

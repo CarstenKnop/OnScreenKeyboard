@@ -62,4 +62,27 @@ public sealed class TouchpadSettings
     /// for that touch to begin a tap-and-drag when it stays down.
     /// </summary>
     public int DoubleTapWindowMs { get; set; } = 300;
+
+    /// <summary>
+    /// How late, in milliseconds, the pointer movement of a slowly moving finger is passed on. Movement that is
+    /// still waiting when the finger lifts is dropped: a fingertip rolls off the surface as it lifts, which the
+    /// surface reports as a quick movement of a few millimetres, and that must not move the pointer away from
+    /// where it was aimed. A finger that moves faster than <see cref="LiftGuardSpeed"/> is not delayed. Zero
+    /// turns the guard off.
+    /// </summary>
+    public int LiftGuardMs { get; set; } = 30;
+
+    /// <summary>
+    /// The smoothed finger speed, in input units per millisecond, below which <see cref="LiftGuardMs"/> applies.
+    /// 0.35 is about 93 mm/s when the input unit is 1/96 inch.
+    /// </summary>
+    public double LiftGuardSpeed { get; set; } = 0.35;
+
+    /// <summary>
+    /// The longest travel, in input units, of a short one-finger touch that still counts as a tap although it
+    /// got farther away than <see cref="TapMaxTravel"/>, as long as the touch has not moved the pointer or done
+    /// anything else yet (its first movement was still waiting for <see cref="LiftGuardMs"/> when it lifted).
+    /// Zero or anything not above <see cref="TapMaxTravel"/> forgives nothing.
+    /// </summary>
+    public double TapForgivenTravel { get; set; }
 }

@@ -56,6 +56,31 @@ internal sealed class KeyboardState
     /// <summary>"failedSends" (not part of the contract): SendInput calls of the app that failed, or null when the file has no such member.</summary>
     public long? FailedSends { get; init; }
 
+    /// <summary>
+    /// "padEngine" (not part of the contract): who works the pointer for the mouse pad: "windows" (Windows' touchpad
+    /// engine), "windows-preparing" (not ready yet), "own" (the keyboard's), or "" when the pad is closed or the file
+    /// has no such member.
+    /// </summary>
+    public string PadEngine { get; init; } = "";
+
+    /// <summary>
+    /// "touches" (not part of the contract): how many fingers have come down on the keyboard outside the mouse pad
+    /// since it started, or -1 when the file has no such member.
+    /// </summary>
+    public long Touches { get; init; } = -1;
+
+    /// <summary>
+    /// "fingerCopies" (not part of the contract): how many mouse button messages the keyboard ignored as the copy
+    /// Windows makes of a finger, or -1 when the file has no such member.
+    /// </summary>
+    public long FingerCopies { get; init; } = -1;
+
+    /// <summary>
+    /// "fingerCopiesWpfMissed" (not part of the contract): how many of <see cref="FingerCopies"/> WPF alone would
+    /// have taken for a real mouse click, or -1 when the file has no such member.
+    /// </summary>
+    public long FingerCopiesWpfMissed { get; init; } = -1;
+
     /// <summary>"badge" (not part of the contract): the warning the keyboard shows, or "" when there is none or the file has no such member.</summary>
     public string Badge { get; init; } = "";
 
@@ -203,6 +228,12 @@ internal sealed class KeyboardState
                     ? count
                     : null,
                 Badge = OptionalText(root, "badge"),
+                PadEngine = OptionalText(root, "padEngine"),
+                Touches = root.TryGetProperty("touches", out JsonElement seen) && seen.ValueKind == JsonValueKind.Number && seen.TryGetInt64(out long fingers) ? fingers : -1,
+                FingerCopies = root.TryGetProperty("fingerCopies", out JsonElement copies) && copies.ValueKind == JsonValueKind.Number && copies.TryGetInt64(out long ignored) ? ignored : -1,
+                FingerCopiesWpfMissed = root.TryGetProperty("fingerCopiesWpfMissed", out JsonElement missed) && missed.ValueKind == JsonValueKind.Number && missed.TryGetInt64(out long byWpf)
+                    ? byWpf
+                    : -1,
                 Dictionary = OptionalText(root, "dictionary"),
                 DictionaryLoaded = IsTrue(root, "dictionaryLoaded"),
                 EditorVisible = root.TryGetProperty("editor", out JsonElement editor) && IsTrue(editor, "visible"),

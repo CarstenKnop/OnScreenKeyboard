@@ -88,6 +88,40 @@
         <Setter Property="Padding" Value="16,0" />
     </Style>
 
+    <!-- A text in the clipboard panel: the whole row is the button, and the text starts at its left. -->
+    <Style x:Key="ClipButton" TargetType="Button" BasedOn="{StaticResource ToolButton}">
+        <Setter Property="Height" Value="48" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="Background" Value="{DynamicResource KeyAltBg}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KeyBorder}" />
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chrome"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="False" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource HoverBg}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Chrome" Property="Background" Value="{DynamicResource KeyPressedBg}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- A cell of the emoji grid and a category tab. -->
     <Style x:Key="EmojiButton" TargetType="ButtonBase" BasedOn="{StaticResource ToolButton}">
         <Setter Property="MinWidth" Value="0" />

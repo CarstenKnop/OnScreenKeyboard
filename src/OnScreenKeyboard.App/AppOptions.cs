@@ -42,6 +42,12 @@ internal sealed class AppOptions
     /// <summary>Text to put in the text editor (shown with --show editor), for a picture of it.</summary>
     public string? EditorText { get; private set; }
 
+    /// <summary>
+    /// In test mode: texts for the clipboard panel's list, as if copied in this order (--clip, once per text). A test
+    /// never reads the real clipboard: what the user copied is none of its business.
+    /// </summary>
+    public List<string> Clips { get; } = [];
+
     /// <summary>In test mode: show the heatmap in this file (it is never written).</summary>
     public string? HeatmapPath { get; private set; }
 
@@ -51,7 +57,7 @@ internal sealed class AppOptions
     /// <summary>Whether learned words and the heatmap are read and saved: always, except in a test without a folder of its own for them.</summary>
     public bool KeepsRecords => !TestMode || DataFolder is not null;
 
-    /// <summary>Sections to show at start: any of function, nav, numpad, emoji, touchpad, settings, editor, heatmap (or heatmap-aim, heatmap-back).</summary>
+    /// <summary>Sections to show at start: any of function, nav, numpad, emoji, clipboard, touchpad, settings, editor, heatmap (or heatmap-aim, heatmap-back).</summary>
     public HashSet<string> Show { get; } = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Sections to hide at start.</summary>
@@ -118,6 +124,9 @@ internal sealed class AppOptions
                     break;
                 case "--editor-text":
                     options.EditorText = Next();
+                    break;
+                case "--clip":
+                    options.Clips.Add(Next());
                     break;
                 case "--heatmap":
                     options.HeatmapPath = FullPath(Next());

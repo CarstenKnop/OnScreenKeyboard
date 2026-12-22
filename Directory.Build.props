@@ -7,7 +7,7 @@
     <Deterministic>true</Deterministic>
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- One version for the keyboard, setup and the uninstaller. -->
-    <Version>0.3.2</Version>
+    <Version>0.4.0</Version>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <!-- Debug information names the folders of the PC that built the release. -->

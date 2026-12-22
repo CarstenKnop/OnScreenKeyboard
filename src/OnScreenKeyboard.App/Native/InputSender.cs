@@ -174,6 +174,21 @@ internal sealed class InputSender : IKeySink
         }
     }
 
+    /// <summary>
+    /// Presses Ctrl+V. The V goes as a virtual key, not a scan code: programs look for the virtual key, and on a
+    /// layout that has the V somewhere else the scan code would be another letter.
+    /// </summary>
+    public void Paste()
+    {
+        const ushort VkV = 0x56;
+        var ctrl = new KeyCode(ScanLeftCtrl, false, 0);
+        var v = new KeyCode(0, false, VkV);
+        lock (_gate)
+        {
+            Send([KeyInput(ctrl, up: false), KeyInput(v, up: false), KeyInput(v, up: true), KeyInput(ctrl, up: true)]);
+        }
+    }
+
     /// <summary>Sends text as Unicode characters, independent of the keyboard layout.</summary>
     public void SendUnicode(string text)
     {

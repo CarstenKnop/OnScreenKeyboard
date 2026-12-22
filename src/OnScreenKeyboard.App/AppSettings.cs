@@ -72,6 +72,11 @@ internal sealed class AppSettings
     /// <summary>Keep the words the user types for the next start, in files beside the settings.</summary>
     public bool RememberWords { get; set; } = true;
 
+    /// <summary>
+    /// List the texts the user copies lately in the clipboard panel (in memory only; kept texts are saved encrypted).
+    /// </summary>
+    public bool RememberClipboard { get; set; } = true;
+
     /// <summary>Open the text editor when the user touches a text field.</summary>
     public bool EditorAutoOpen { get; set; }
 

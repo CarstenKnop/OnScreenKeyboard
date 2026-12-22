@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.IO;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using OnScreenKeyboard.Core.Heatmap;
 using OnScreenKeyboard.Prediction;
 
@@ -21,6 +23,10 @@ internal static class UserFiles
     private static string HeatmapPath => Path.Combine(Folder, "heatmap.json");
 
     private static string WordPath(string dictionary) => Path.Combine(Folder, WordFilePrefix + dictionary + ".txt");
+
+    private static string KeptClipsPath => Path.Combine(Folder, "clipboard-kept.dat");
+
+    private static byte[] KeptClipsEntropy => "OnScreenKeyboard kept clipboard texts"u8.ToArray();
 
     /// <summary>Gives an engine the words learned in earlier sessions.</summary>
     public static void RestoreWords(string dictionary, PredictionEngine engine) =>
@@ -98,6 +104,46 @@ internal static class UserFiles
         }
     }
 
+    /// <summary>
+    /// The clipboard texts the user keeps, as kept last (<see cref="SaveKeptClips"/>); empty when there are none or the
+    /// file cannot be read.
+    /// </summary>
+    public static IReadOnlyList<string> LoadKeptClips()
+    {
+        IReadOnlyList<string> kept = [];
+        Try(() =>
+        {
+            if (File.Exists(KeptClipsPath))
+            {
+                byte[] plain = ProtectedData.Unprotect(File.ReadAllBytes(KeptClipsPath), KeptClipsEntropy, DataProtectionScope.CurrentUser);
+                kept = JsonSerializer.Deserialize<string[]>(plain) ?? [];
+            }
+        });
+        return kept;
+    }
+
+    /// <summary>
+    /// Saves the clipboard texts the user keeps, encrypted for the Windows user (DPAPI): another user of the PC, or
+    /// the file taken to another PC, cannot read them. No kept text, no file.
+    /// </summary>
+    public static void SaveKeptClips(IReadOnlyList<string> kept)
+    {
+        if (kept.Count == 0)
+        {
+            Try(() => File.Delete(KeptClipsPath));
+            return;
+        }
+
+        Try(() =>
+        {
+            byte[] secret = ProtectedData.Protect(JsonSerializer.SerializeToUtf8Bytes(kept), KeptClipsEntropy, DataProtectionScope.CurrentUser);
+            Directory.CreateDirectory(Folder);
+            string temp = KeptClipsPath + ".tmp";
+            File.WriteAllBytes(temp, secret);
+            File.Move(temp, KeptClipsPath, overwrite: true);
+        });
+    }
+
     /// <summary>Only plain words are kept: anything with a digit or a sign may be a code or a password.</summary>
     private static bool IsSavable(string word) =>
         word.Length is > 1 and <= 40 && word.All(c => char.IsLetter(c) || c is '\'' or '’' or '-');
@@ -117,7 +163,7 @@ internal static class UserFiles
         {
             action();
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or CryptographicException or JsonException)
         {
             // Not worth interrupting typing for.
         }

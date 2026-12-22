@@ -140,6 +140,13 @@ internal sealed class SettingsPanel : Grid
         Choice("Remember my words (in files on this PC, never from password fields)", onOff, () => _settings.RememberWords, v => _settings.RememberWords = v);
         ButtonRow("Words the keyboard learned from me", Sized(HeatmapView.ConfirmButton("Forget them", "Tap again to forget", actions.ForgetWords)));
 
+        Section("Clipboard", column: 1);
+        Choice(
+            "List the last 10 texts I copy (kept only while the keyboard runs; never from password fields or password managers)",
+            onOff,
+            () => _settings.RememberClipboard,
+            v => _settings.RememberClipboard = v);
+
         Section("Text editor", column: 1);
         Choice("Open it by itself when I touch a text field", onOff, () => _settings.EditorAutoOpen, v => _settings.EditorAutoOpen = v);
         Choice("Correct words while I write", onOff, () => _settings.EditorAutoCorrect, v => _settings.EditorAutoCorrect = v);

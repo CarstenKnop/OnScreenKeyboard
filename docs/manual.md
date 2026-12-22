@@ -13,7 +13,7 @@ This manual explains how to install and use the keyboard. For building it from t
 5. [Typing](#5-typing)
 6. [Word suggestions and dictionaries](#6-word-suggestions-and-dictionaries)
 7. [Text editor](#7-text-editor)
-8. [Emoji](#8-emoji)
+8. [Emoji and clipboard](#8-emoji-and-clipboard)
 9. [Mouse pad](#9-mouse-pad)
 10. [Settings](#10-settings)
 11. [Heatmap: where you hit the keys](#11-heatmap-where-you-hit-the-keys)
@@ -90,6 +90,7 @@ From left to right:
 | **Nav** | Show or hide the navigation keys (Insert, Home, Page Up, the arrows ...). |
 | **123** | Show or hide the numeric keypad. |
 | Smiley | Open the emoji panel. Tap it again to return to the keys. |
+| Clipboard | Open the texts you copied lately and the ones you keep, to paste one (see [Clipboard](#clipboard)). Tap it again to return to the keys. |
 | Mouse | Show or hide the mouse pad. |
 | Placement | Shows the current placement (On top, Push up, Floating); tap to switch to the next. |
 | Sun | Switch between dark and light colours. |
@@ -97,7 +98,7 @@ From left to right:
 | **Tray** | Close the keyboard and keep it in the tray (see [section 2](#2-open-and-close-the-keyboard)). |
 | **X** | Close the keyboard. |
 
-On a narrow (portrait) screen the toolbar makes room by hiding buttons: first the dictionary buttons, then colours, Tray, placement, Nav, F1-12, 123, then the mouse pad and emoji buttons. Everything they do is also on the settings page.
+On a narrow (portrait) screen the toolbar makes room by hiding buttons: first the dictionary buttons, then colours, Tray, placement, Nav, F1-12, 123, then the mouse pad, clipboard and emoji buttons. Everything the others do is also on the settings page.
 
 ## 5. Typing
 
@@ -143,13 +144,23 @@ If another window comes to the front while the text is being typed, the keyboard
 
 On the settings page the editor can be set to open by itself when you touch a text field. It does not do so for password fields.
 
-## 8. Emoji
+## 8. Emoji and clipboard
 
 ![The emoji panel](screenshots/emoji-panel.png)
 
 Tap the smiley in the toolbar. The row at the top holds the categories (the clock is the emoji you used last) and the skin tones. Drag a finger to scroll the emoji; on a narrow keyboard the row at the top scrolls sideways too. Backspace, space and Enter are at the right and work like the normal keys, holding included.
 
 Flag emoji appear as two letters, because the Windows emoji font has no flags.
+
+### Clipboard
+
+Tap the clipboard button in the toolbar to see the last 10 texts you copied, newest first. Tap a text to paste it into the window you type in: the keyboard puts it on the clipboard and presses Ctrl+V there, then shows the keys again.
+
+- **Pin** a text to keep it: it moves to **Kept** at the top and stays there, also after a restart, until you tap the pin again. Up to 50 texts can be kept.
+- **X** forgets a text. **Clear recent** forgets all texts that are not kept (tap twice).
+- Only plain text is listed, not pictures or files. Nothing is noted while you are in a password field, nor what a password manager marks as not to be kept.
+- The recent texts are kept in memory only and are gone when the keyboard closes. The kept texts are saved encrypted for your Windows account (see [Your data](#13-your-data)).
+- Switch off **List the last 10 texts I copy** on the settings page (Clipboard) and nothing more is noted; the texts listed so far are forgotten, the kept ones stay.
 
 ## 9. Mouse pad
 
@@ -260,6 +271,7 @@ The keyboard makes no network connections. Everything stays on your PC, separate
 
 - `settings.json`: your settings.
 - `learned-<language>.txt`: the words you use and how often, so they rank higher. Not from password fields or terminal windows. Switch off **Remember my words** to delete them and save no more.
+- `clipboard-kept.dat`: the clipboard texts you [keep](#clipboard), encrypted so that only your Windows account on this PC can read them. There is no file while you keep none. The texts copied lately are never written to disk.
 - `heatmap.json`: the sums of the [heatmap](#11-heatmap-where-you-hit-the-keys), only if you switched the recording on.
 - `mousepad-report.txt`: what the [mouse pad](#9-mouse-pad) did in the last minute, only if you tapped **Save report**: finger and pointer positions and the kind of device a click came from, never keys or text.
 - `startup.log`: one line for each of the last 200 starts (time, version, the rights the keyboard ran with, your account's ID and the program's path). Never anything you typed.

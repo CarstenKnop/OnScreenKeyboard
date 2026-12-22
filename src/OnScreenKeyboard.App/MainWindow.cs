@@ -60,6 +60,7 @@ internal sealed partial class MainWindow : Window
     private ToggleButton _navToggle = null!;
     private ToggleButton _numpadToggle = null!;
     private ToggleButton _emojiToggle = null!;
+    private ToggleButton _clipboardToggle = null!;
     private ToggleButton _touchpadToggle = null!;
     private ToggleButton _settingsToggle = null!;
     private ToggleButton _trayToggle = null!;
@@ -161,6 +162,7 @@ internal sealed partial class MainWindow : Window
     {
         Keys,
         Emoji,
+        Clipboard,
         Settings,
         Heatmap,
     }
@@ -195,6 +197,7 @@ internal sealed partial class MainWindow : Window
         WindowInterop.MakeNoActivate(_hwnd);
         WindowInterop.DisableTouchFeedback(_hwnd);
         HwndSource.FromHwnd(_hwnd)?.AddHook(WndProc);
+        NativeMethods.AddClipboardFormatListener(_hwnd);
         InitializePlacement();
     }
 
@@ -315,6 +318,9 @@ internal sealed partial class MainWindow : Window
             AfterTouch(ApplySettings);
         });
         _emojiToggle = AddToggle(right, "toggle:emoji", Ui.Icon(Ui.GlyphEmoji, 18), on => ShowPanel(on ? ActivePanel.Emoji : ActivePanel.Keys));
+        _clipboardToggle = AddToggle(right, "toggle:clipboard", Ui.Icon(Ui.GlyphClipboard, 17), on => ShowPanel(on ? ActivePanel.Clipboard : ActivePanel.Keys));
+        _clipboardToggle.ToolTip = "Paste a text copied lately, or one you keep";
+        System.Windows.Automation.AutomationProperties.SetName(_clipboardToggle, "Clipboard");
         _touchpadToggle = AddToggle(right, "toggle:touchpad", Ui.Icon(Ui.GlyphMouse, 18), on =>
         {
             _settings.ShowTouchpad = on;
@@ -345,8 +351,8 @@ internal sealed partial class MainWindow : Window
         right.Children.Add(close);
 
         // On a keyboard too narrow for every button (a portrait screen) these make room, the first
-        // first. The settings page has all of them but the last two; the layouts, settings and close stay.
-        _collapsible = [theme, _trayToggle, _dictionaryGroup, placement, _navToggle, _functionToggle, _numpadToggle, _touchpadToggle, _emojiToggle, _editorToggle];
+        // first. The settings page has all of them but the last three; the layouts, settings and close stay.
+        _collapsible = [theme, _trayToggle, _dictionaryGroup, placement, _navToggle, _functionToggle, _numpadToggle, _touchpadToggle, _clipboardToggle, _emojiToggle, _editorToggle];
         _toolbar.SizeChanged += (_, _) => FitToolbar();
 
         AttachMoveDrag();
@@ -463,6 +469,7 @@ internal sealed partial class MainWindow : Window
         _navToggle.IsChecked = _settings.ShowNav;
         _numpadToggle.IsChecked = _settings.ShowNumpad;
         _emojiToggle.IsChecked = _panel == ActivePanel.Emoji;
+        _clipboardToggle.IsChecked = _panel == ActivePanel.Clipboard;
         _touchpadToggle.IsChecked = _settings.ShowTouchpad;
         _settingsToggle.IsChecked = _panel is ActivePanel.Settings or ActivePanel.Heatmap;
         _trayToggle.IsChecked = StaysInTray;
@@ -510,6 +517,16 @@ internal sealed partial class MainWindow : Window
                 }
 
                 _panelHost.Child = _emojiPanel;
+                break;
+
+            case ActivePanel.Clipboard:
+                if (_clipboardPanel is null)
+                {
+                    _clipboardPanel = new ClipboardPanel(_clipboard, () => _settings.RememberClipboard);
+                    _clipboardPanel.PasteRequested += PasteClip;
+                }
+
+                _panelHost.Child = _clipboardPanel;
                 break;
 
             case ActivePanel.Settings:
@@ -656,6 +673,7 @@ internal sealed partial class MainWindow : Window
 
         LoadDictionary();
         ApplyRememberWords();
+        ApplyRememberClipboard();
         _editor?.Refresh();
         ApplySections();
         if ((_touchpadHost.Visibility == Visibility.Visible) != _settings.ShowTouchpad)

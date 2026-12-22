@@ -228,6 +228,10 @@ internal sealed partial class MainWindow
         {
             ShowPanel(ActivePanel.Emoji);
         }
+        else if (_options.Show.Contains("clipboard"))
+        {
+            ShowPanel(ActivePanel.Clipboard);
+        }
         else if (_options.Show.Contains("settings"))
         {
             ShowPanel(ActivePanel.Settings);
@@ -277,6 +281,7 @@ internal sealed partial class MainWindow
 
         InitializeEditor();
         InitializeRecords();
+        InitializeClipboard();
         PollLocks();
         _pollTimer.Start();
     }
@@ -290,6 +295,7 @@ internal sealed partial class MainWindow
         _sender.MaskMenuKeys();
         _keys.CancelPointers();
         _emojiPanel?.CancelPointers();
+        _clipboardPanel?.CancelPointers();
         _settingsPanel?.CancelPointers();
         _engine.ReleaseAll();
         _touchpadPanel?.Cancel();

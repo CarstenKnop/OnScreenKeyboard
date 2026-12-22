@@ -24,6 +24,7 @@ internal static class Ui
 
     public const string GlyphEdit = "\uE70F";
     public const string GlyphDictionary = "\uE82D";
+    public const string GlyphClipboard = "\uE77F";
 
     public static FontFamily IconFont => (FontFamily)Application.Current.FindResource("IconFont");
 

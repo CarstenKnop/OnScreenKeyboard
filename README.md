@@ -13,6 +13,7 @@ A touch keyboard and mouse pad for Windows 11 touch screens, made as a replaceme
 - **Word suggestions** from full offline dictionaries: about 371,000 Danish and 149,000 English words. The dictionary has its own buttons, so you can write English on Danish keys. Words you use rank higher afterwards. None in password fields.
 - **Text editor:** write in a large text box with correction, automatic capitals and undo, then send the text to the field you came from.
 - **Emoji panel** in colour, with categories, skin tones and the emoji you used last.
+- **Clipboard panel:** the last 10 texts you copied, to paste again with one tap, and texts you pin to keep (saved encrypted for your Windows account). Nothing from password fields or password managers.
 - **Mouse pad:** move the pointer, tap to click, two-finger tap to right-click, two-finger scroll, tap-and-move to drag. Windows sees it as a touchpad, so it behaves like Windows' own on-screen touchpad and follows the touchpad settings in Windows.
 - **Three placements:** on top of the screen, pushing the screen up (like the Windows touch keyboard), or a floating window you can move, resize and make see-through.
 - **Opens by itself when you tap a text field**, and only when you tap right on it, so it does not pop up just because a window put the cursor in a text box. Closes again when you leave the field.
@@ -50,7 +51,7 @@ Remove it again in **Settings > Apps > Installed apps**. The [manual](docs/manua
 The [user manual](docs/manual.md) explains everything. In short:
 
 - Tap a text field and the keyboard opens. Or tap the tray icon, or press Ctrl+Alt+K.
-- The toolbar switches layouts, dictionaries, sections, the text editor, the emoji panel, the mouse pad, the placement and the colours. The gear opens the settings.
+- The toolbar switches layouts, dictionaries, sections, the text editor, the emoji panel, the clipboard panel, the mouse pad, the placement and the colours. The gear opens the settings.
 - **Tray** keeps the keyboard in the tray, so that it no longer opens by itself until you tap Tray again.
 - While it covers the taskbar, close it with **X** or Ctrl+Alt+K.
 
@@ -102,13 +103,14 @@ The installed keyboard accepts only `--hidden` (start in the tray without showin
 | `--layout da-DK\|en-GB\|en-US` | Start with this layout. |
 | `--placement overlay\|push\|floating` | Start with this placement. |
 | `--theme dark\|light` | Start with these colours. |
-| `--show function,nav,numpad,touchpad,suggestions,emoji,settings,editor,heatmap` | Show these sections, or open the emoji page, settings page, text editor or heatmap, at start. `heatmap-aim` and `heatmap-back` open its other two views. |
+| `--show function,nav,numpad,touchpad,suggestions,emoji,clipboard,settings,editor,heatmap` | Show these sections, or open the emoji page, clipboard page, settings page, text editor or heatmap, at start. `heatmap-aim` and `heatmap-back` open its other two views. |
 | `--hide function,nav,numpad,touchpad,suggestions` | Hide these sections at start. |
 | `--bounds x,y,width,height` | Position of the floating window, in screen pixels. |
 | `--test-mode` | No tray icon; settings are neither read nor saved; other windows are not moved. |
 | `--data <folder>` | In test mode, keep learned words and the heatmap in this folder, and record touches. |
 | `--heatmap <file>` | In test mode, show the heatmap in this file. |
 | `--editor-text <text>` | With `--show editor`, the text in it. |
+| `--clip <text>` | In test mode, a text for the clipboard page, as if copied (once per text). A test never reads the real clipboard. |
 | `--auto-show` | In test mode, still open when a text field is touched. |
 | `--pad-engine windows\|own` | Who moves the pointer for the mouse pad: Windows' touchpad engine or the keyboard's own. |
 | `--dump-state <file>` | Write the keyboard's state as JSON after every change. |

@@ -697,6 +697,10 @@ internal sealed partial class MainWindow
 
         switch (message)
         {
+            case WM_CLIPBOARDUPDATE:
+                OnClipboardUpdate();
+                break;
+
             case WM_STYLECHANGING when _wantLayered && unchecked((int)(long)wParam) == GWL_EXSTYLE:
                 // WPF takes WS_EX_LAYERED away again on every show, move and resize (it only keeps it
                 // for its own per-pixel transparency). Keep it while the keyboard is see-through;

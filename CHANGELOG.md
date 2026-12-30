@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+Fixed:
+
+- The keyboard closed at the first touch on some laptops with a pen (seen on one with an AMD Ryzen AI Max+ 395). The pen reports its serial number with a range that is too large for WPF, the part of .NET that handles touch, and WPF then failed for the touch screen as well.
+
 ## 0.4.0
 
 - **Clipboard panel** (new button in the toolbar): the last 10 texts you copied, newest first. Tap one to paste it into the window you type in. Pin a text to keep it, also after a restart; kept texts are saved encrypted for your Windows account. Nothing is noted from password fields or what a password manager marks as private, and the setting **List the last 10 texts I copy** switches the listing off.

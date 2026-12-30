@@ -19,6 +19,9 @@ internal static class Program
         // Also set in the runtime configuration; must be set before WPF creates its input stack.
         AppContext.SetSwitch("Switch.System.Windows.Input.Stylus.EnablePointerSupport", true);
 
+        // Before the first touch: WPF fails on the pen of some laptops, and the touch screen with it.
+        WpfPointerDevices.AvoidNegativeResolutions();
+
 #if UIACCESS
         // The signed copy acts on --hidden only; the start-up log names what it ignored.
         FilteredArguments arguments = SignedBuildCommandLine.Filter(args);
